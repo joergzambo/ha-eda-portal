@@ -1,0 +1,49 @@
+{
+ "id": "testEc123",
+ "name": "RC999999",
+ "ecid": "AT00990000000RC999999000000000001",
+ "meterpoints": [
+  {
+   "id": "mp0",
+   "name": "AT0099000000000000000000000000000",
+   "alternativeName": "Verbrauch A",
+   "energyDirection": "consumption",
+   "ecState": "accepted"
+  },
+  {
+   "id": "mp1",
+   "name": "AT0099000000000000000000000000001",
+   "alternativeName": "Verbrauch B",
+   "energyDirection": "consumption",
+   "ecState": "accepted"
+  },
+  {
+   "id": "mp2",
+   "name": "AT009900000000000000000000000002E",
+   "alternativeName": "Einspeisung A",
+   "energyDirection": "generation",
+   "ecState": "accepted"
+  },
+  {
+   "id": "mp3",
+   "name": "AT0099000000000000000000000000003",
+   "alternativeName": "Verbrauch C",
+   "energyDirection": "consumption",
+   "ecState": "accepted"
+  },
+  {
+   "id": "mp4",
+   "name": "AT0099000000000000000000000000004",
+   "alternativeName": "Verbrauch D",
+   "energyDirection": "consumption",
+   "ecState": "accepted"
+  },
+  {
+   "id": "mp5",
+   "name": "AT009900000000000000000000000005E",
+   "alternativeName": "Einspeisung B",
+   "energyDirection": "generation",
+   "ecState": "accepted"
+  }
+ ]
+}

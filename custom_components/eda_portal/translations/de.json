@@ -1,0 +1,143 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "EDA-Portal",
+        "description": "Melde dich mit deinem Zugang zum EDA-Portal an. Die Integration liest nur Daten und ändert nichts im Portal. Empfehlung: eigener Portal-Benutzer für Home Assistant.",
+        "data": {
+          "email": "E-Mail",
+          "password": "Passwort"
+        }
+      },
+      "community": {
+        "title": "Energiegemeinschaft",
+        "data": {
+          "community_id": "Energiegemeinschaft"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut anmelden",
+        "description": "Das Passwort für {email} wird nicht mehr akzeptiert.",
+        "data": {
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-Mail oder Passwort falsch.",
+      "cannot_connect": "Das EDA-Portal ist nicht erreichbar.",
+      "no_communities": "Für diesen Zugang ist keine Energiegemeinschaft sichtbar."
+    },
+    "abort": {
+      "already_configured": "Diese Energiegemeinschaft ist schon eingerichtet.",
+      "reauth_successful": "Anmeldung erneuert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen",
+        "data": {
+          "scan_hours": "Abrufintervall",
+          "backfill_days": "Statistik beim ersten Start nachladen (Tage)",
+          "timestamps_utc": "Portal-Zeitstempel sind UTC (statt österreichischer Zeit)"
+        },
+        "data_description": {
+          "scan_hours": "Die Daten kommen mit ca. einem Tag Verzögerung, häufiger abzufragen bringt nichts.",
+          "timestamps_utc": "Nur ändern, wenn die Stundenwerte im Energie-Dashboard um eine Stunde verschoben sind."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "community_shared_day": {
+        "name": "Geteilt letzter Tag"
+      },
+      "community_generation_day": {
+        "name": "Erzeugung letzter Tag"
+      },
+      "community_feed_day": {
+        "name": "Einspeisung Netz letzter Tag"
+      },
+      "community_consumption_day": {
+        "name": "Verbrauch letzter Tag"
+      },
+      "community_shared_month": {
+        "name": "Geteilt Monat"
+      },
+      "community_generation_month": {
+        "name": "Erzeugung Monat"
+      },
+      "community_feed_month": {
+        "name": "Einspeisung Netz Monat"
+      },
+      "community_consumption_month": {
+        "name": "Verbrauch Monat"
+      },
+      "community_grid_month": {
+        "name": "Bezug Netz Monat"
+      },
+      "community_shared_prev_month": {
+        "name": "Geteilt Vormonat"
+      },
+      "community_own_consumption_rate_month": {
+        "name": "Eigenverbrauchsquote Monat"
+      },
+      "community_autarky_month": {
+        "name": "Deckungsgrad Monat"
+      },
+      "community_own_consumption_rate_day": {
+        "name": "Eigenverbrauchsquote letzter Tag"
+      },
+      "community_autarky_day": {
+        "name": "Deckungsgrad letzter Tag"
+      },
+      "last_data_day": {
+        "name": "Letzter vollständiger Datentag"
+      },
+      "consumption_total_day": {
+        "name": "Bezug gesamt letzter Tag"
+      },
+      "consumption_grid_day": {
+        "name": "Bezug Netz letzter Tag"
+      },
+      "consumption_eeg_day": {
+        "name": "Bezug Gemeinschaft letzter Tag"
+      },
+      "consumption_total_month": {
+        "name": "Bezug gesamt Monat"
+      },
+      "consumption_grid_month": {
+        "name": "Bezug Netz Monat"
+      },
+      "consumption_eeg_month": {
+        "name": "Bezug Gemeinschaft Monat"
+      },
+      "consumption_quote_month": {
+        "name": "Gemeinschaftsanteil Monat"
+      },
+      "generation_total_day": {
+        "name": "Erzeugung letzter Tag"
+      },
+      "generation_grid_day": {
+        "name": "Einspeisung Netz letzter Tag"
+      },
+      "generation_eeg_day": {
+        "name": "Abgabe Gemeinschaft letzter Tag"
+      },
+      "generation_total_month": {
+        "name": "Erzeugung Monat"
+      },
+      "generation_grid_month": {
+        "name": "Einspeisung Netz Monat"
+      },
+      "generation_eeg_month": {
+        "name": "Abgabe Gemeinschaft Monat"
+      },
+      "generation_quote_month": {
+        "name": "Gemeinschaftsanteil Monat"
+      }
+    }
+  }
+}

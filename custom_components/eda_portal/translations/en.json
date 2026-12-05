@@ -1,0 +1,143 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "EDA-Portal",
+        "description": "Sign in with your EDA portal account. The integration only reads data and never changes anything in the portal.",
+        "data": {
+          "email": "E-Mail",
+          "password": "Password"
+        }
+      },
+      "community": {
+        "title": "Energy community",
+        "data": {
+          "community_id": "Energy community"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "The password for {email} is no longer accepted.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid e-mail or password.",
+      "cannot_connect": "Cannot reach the EDA portal.",
+      "no_communities": "No energy community is visible for this account."
+    },
+    "abort": {
+      "already_configured": "This energy community is already configured.",
+      "reauth_successful": "Re-authentication successful."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "scan_hours": "Polling interval",
+          "backfill_days": "Backfill statistics on first start (days)",
+          "timestamps_utc": "Portal timestamps are UTC (instead of Austrian time)"
+        },
+        "data_description": {
+          "scan_hours": "Data arrives about one day late; polling more often does not help.",
+          "timestamps_utc": "Only change if hourly values in the energy dashboard are shifted by one hour."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "community_shared_day": {
+        "name": "Shared last day"
+      },
+      "community_generation_day": {
+        "name": "Generation last day"
+      },
+      "community_feed_day": {
+        "name": "Grid feed-in last day"
+      },
+      "community_consumption_day": {
+        "name": "Consumption last day"
+      },
+      "community_shared_month": {
+        "name": "Shared this month"
+      },
+      "community_generation_month": {
+        "name": "Generation this month"
+      },
+      "community_feed_month": {
+        "name": "Grid feed-in this month"
+      },
+      "community_consumption_month": {
+        "name": "Consumption this month"
+      },
+      "community_grid_month": {
+        "name": "Grid import this month"
+      },
+      "community_shared_prev_month": {
+        "name": "Shared last month"
+      },
+      "community_own_consumption_rate_month": {
+        "name": "Self-consumption rate this month"
+      },
+      "community_autarky_month": {
+        "name": "Coverage this month"
+      },
+      "community_own_consumption_rate_day": {
+        "name": "Self-consumption rate last day"
+      },
+      "community_autarky_day": {
+        "name": "Coverage last day"
+      },
+      "last_data_day": {
+        "name": "Last complete data day"
+      },
+      "consumption_total_day": {
+        "name": "Total import last day"
+      },
+      "consumption_grid_day": {
+        "name": "Grid import last day"
+      },
+      "consumption_eeg_day": {
+        "name": "Community import last day"
+      },
+      "consumption_total_month": {
+        "name": "Total import this month"
+      },
+      "consumption_grid_month": {
+        "name": "Grid import this month"
+      },
+      "consumption_eeg_month": {
+        "name": "Community import this month"
+      },
+      "consumption_quote_month": {
+        "name": "Community share this month"
+      },
+      "generation_total_day": {
+        "name": "Generation last day"
+      },
+      "generation_grid_day": {
+        "name": "Grid feed-in last day"
+      },
+      "generation_eeg_day": {
+        "name": "Delivered to community last day"
+      },
+      "generation_total_month": {
+        "name": "Generation this month"
+      },
+      "generation_grid_month": {
+        "name": "Grid feed-in this month"
+      },
+      "generation_eeg_month": {
+        "name": "Delivered to community this month"
+      },
+      "generation_quote_month": {
+        "name": "Community share this month"
+      }
+    }
+  }
+}
