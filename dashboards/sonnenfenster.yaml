@@ -19,6 +19,8 @@ views:
             heading: Sonnenfenster
             heading_style: title
             icon: mdi:solar-power-variant
+            grid_options:
+              columns: full
           - type: horizontal-stack
             cards:
               - type: tile
@@ -26,6 +28,7 @@ views:
                 name: Zurück
                 icon: mdi:chevron-left
                 vertical: true
+                hide_state: true
                 tap_action:
                   action: perform-action
                   perform_action: button.press
@@ -41,6 +44,7 @@ views:
                 name: Weiter
                 icon: mdi:chevron-right
                 vertical: true
+                hide_state: true
                 tap_action:
                   action: perform-action
                   perform_action: button.press
@@ -49,8 +53,12 @@ views:
           - type: heading
             heading: Energiefluss
             icon: mdi:transmission-tower
+            grid_options:
+              columns: full
           - type: picture-entity
             entity: image.sonnenfenster_sankey
+            grid_options:
+              columns: full
             show_name: false
             show_state: false
             tap_action:
@@ -58,8 +66,12 @@ views:
           - type: heading
             heading: Gesamtfluss mit Netzbezug
             icon: mdi:flash
+            grid_options:
+              columns: full
           - type: picture-entity
             entity: image.sonnenfenster_sankey_total
+            grid_options:
+              columns: full
             show_name: false
             show_state: false
             tap_action:

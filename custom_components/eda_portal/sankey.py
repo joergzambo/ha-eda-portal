@@ -31,6 +31,16 @@ def _text(x: float, y: float, content: str, anchor: str = "start", weight: int =
             f'font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">{escape(content)}</text>')
 
 
+def _layout(left_labels: list[str], right_labels: list[str]) -> tuple[float, float, float, int]:
+    """Spaltenpositionen und Breite so wählen, dass lange Namen nicht abgeschnitten werden."""
+    char = 6.9
+    lx = max(200.0, 24 + char * max((len(t) for t in left_labels), default=0))
+    mx = lx + 190
+    rx = mx + 190
+    width = max(760, int(rx + 20 + char * max((len(t) for t in right_labels), default=0) + 16))
+    return lx, mx, rx, width
+
+
 def build_sankey_svg(
     producers: list[dict[str, Any]], consumers: list[dict[str, Any]], grid_import: float = 0.0
 ) -> str:
@@ -45,7 +55,9 @@ def build_sankey_svg(
                 + "</svg>")
 
     top, gap, row_min, node_w = 14.0, 14.0, 17.0, 12.0
-    lx, mx, rx = 200.0, 390.0, 580.0
+    lx, mx, rx, width = _layout(
+        [p["name"] for p in producers] + ["Einspeisung"],
+        [f"{c['name']}  {de(c['eeg'])} kWh" for c in consumers])
     eeg_total = sum(p["eeg"] for p in producers)
     grid_total = sum(p["grid"] for p in producers)
     total = eeg_total + grid_total
@@ -106,8 +118,8 @@ def build_sankey_svg(
     legend = (
         f'<rect x="20" y="{foot:.1f}" width="10" height="10" rx="2" fill="{TEAL}"/>'
         + _text(36, foot + 9, "bleibt in der Gemeinschaft", size=11)
-        + f'<rect x="200" y="{foot:.1f}" width="10" height="10" rx="2" fill="{GRAY}"/>'
-        + _text(216, foot + 9, "geht ins Netz", size=11)
+        + f'<rect x="{lx:.0f}" y="{foot:.1f}" width="10" height="10" rx="2" fill="{GRAY}"/>'
+        + _text(lx + 16, foot + 9, "geht ins Netz", size=11)
     )
     note = ""
     if grid_import > 0:
@@ -136,7 +148,9 @@ def build_full_sankey_svg(producers: list[dict[str, Any]], consumers: list[dict[
                 + "</svg>")
 
     top, gap, row_min, node_w = 14.0, 12.0, 17.0, 12.0
-    lx, mx, rx = 200.0, 390.0, 580.0
+    lx, mx, rx, width = _layout(
+        [f"{p['name']}  {de(p['total'])} kWh" for p in producers] + ["Netzbezug"],
+        [f"{c['name']}  {de(c['total'])} kWh" for c in consumers] + ["Ins Netz  1.000,0 kWh"])
     eeg_total = sum(p["eeg"] for p in producers)
     feed_total = sum(p["grid"] for p in producers)
     import_total = sum(c["grid"] for c in consumers)
@@ -216,8 +230,8 @@ def build_full_sankey_svg(producers: list[dict[str, Any]], consumers: list[dict[
     legend = (
         f'<rect x="20" y="{foot:.1f}" width="10" height="10" rx="2" fill="{TEAL}"/>'
         + _text(36, foot + 9, "aus der Gemeinschaft", size=11)
-        + f'<rect x="200" y="{foot:.1f}" width="10" height="10" rx="2" fill="{GRAY}"/>'
-        + _text(216, foot + 9, "aus dem Netz bzw. ins Netz", size=11)
+        + f'<rect x="{lx:.0f}" y="{foot:.1f}" width="10" height="10" rx="2" fill="{GRAY}"/>'
+        + _text(lx + 16, foot + 9, "aus dem Netz bzw. ins Netz", size=11)
     )
     height = foot + 26
     return (
