@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.png" alt="EDA-Portal Energiegemeinschaft" width="160"></p>
+
 # EDA-Portal Energiegemeinschaft für Home Assistant
 
 Inoffizielle Home-Assistant-Integration für österreichische Energiegemeinschaften (EEG, BEG, GEA), die im [EDA-Portal](https://prod.eda-portal.at/) verwaltet werden.
