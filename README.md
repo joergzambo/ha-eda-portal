@@ -15,6 +15,7 @@ Die Integration meldet sich mit deinem Portal-Zugang an und liest die Daten der 
 - Eigenverbrauchsquote: welcher Anteil der Erzeugung in der Gemeinschaft bleibt
 - Deckungsgrad: welcher Anteil des Verbrauchs aus der Gemeinschaft kommt
 - Beide Quoten zusätzlich für **Vormonat, laufendes Jahr, Vorjahr und die letzten 12 Monate** (z. B. „Eigenverbrauchsquote Vorjahr“), dazu die geteilte Energie für Jahr, Vorjahr und 12 Monate
+- **Monat zum Blättern:** Die Auswahl „Monat“ (z. B. `2026-11`) und die Tasten „Vorheriger Monat“ / „Nächster Monat“ stellen ein, was alle Sensoren „… gewählter Monat“ zeigen (Quoten, geteilte Energie, Erzeugung, Verbrauch, pro Zählpunkt). Verfügbar sind alle Monate ab Jänner des Vorjahres. Karten im Dashboard lesen einfach diese Sensoren und blättern damit mit.
 - Letzter vollständiger Datentag
 
 **Ein Gerät pro Zählpunkt**

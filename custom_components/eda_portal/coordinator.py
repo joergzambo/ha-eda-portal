@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
@@ -15,7 +15,7 @@ from homeassistant.components.recorder.statistics import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfEnergy
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -39,6 +39,8 @@ from .parsing import (
     complete_hours,
     daily,
     extract_meterpoints,
+    available_months,
+    default_month,
     history_start,
     hourly,
     parse_points,
@@ -84,6 +86,8 @@ class EdaData:
     meterpoints: list[MeterPoint]
     summary: dict[str, Any]
     updated: datetime
+    selected_month: date | None = None
+    months: list[date] = field(default_factory=list)
 
 
 def slug(text: str) -> str:
@@ -110,6 +114,9 @@ class EdaCoordinator(DataUpdateCoordinator[EdaData]):
         self._backfill_days = entry.options.get(CONF_BACKFILL_DAYS, DEFAULT_BACKFILL_DAYS)
         self._portal_tz = dt_util.get_time_zone(PORTAL_TIMEZONE)
         self._stats_task: asyncio.Task | None = None
+        self.selected_month: date | None = None
+        self._days: dict[str, MeterPointDays] = {}
+        self._meterpoints: list[MeterPoint] = []
         # "range": mehrtägige Viertelstunden-Abfragen funktionieren, "day": nur tageweise
         self._qh_mode: str | None = None
 
@@ -127,7 +134,11 @@ class EdaCoordinator(DataUpdateCoordinator[EdaData]):
                 total = await self._day_series(mp.zp, "g", start, today)
                 grid = await self._day_series(mp.zp, "p", start, today)
                 days[mp.zp] = MeterPointDays(daily(parse_points(total)), daily(parse_points(grid)))
-            summary = summarize(meterpoints, days, today)
+            self._days = days
+            self._meterpoints = meterpoints
+            if self.selected_month is None:
+                self.selected_month = default_month(today)
+            summary = summarize(meterpoints, days, today, self.selected_month)
         except EdaAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except EdaError as err:
@@ -140,6 +151,8 @@ class EdaCoordinator(DataUpdateCoordinator[EdaData]):
             meterpoints=meterpoints,
             summary=summary,
             updated=dt_util.utcnow(),
+            selected_month=self.selected_month,
+            months=available_months(today),
         )
 
         # Statistik läuft im Hintergrund, damit der erste Start nicht blockiert
@@ -148,6 +161,27 @@ class EdaCoordinator(DataUpdateCoordinator[EdaData]):
                 self.hass, self._safe_import(data), f"{DOMAIN}_statistics"
             )
         return data
+
+    @callback
+    def async_set_month(self, month: date) -> None:
+        """Gewählten Monat ändern und Kennzahlen neu rechnen (ohne neue Abfrage)."""
+        if self.data is None or month not in self.data.months:
+            return
+        today = dt_util.now(self._portal_tz).date()
+        self.selected_month = month
+        summary = summarize(self._meterpoints, self._days, today, month)
+        self.async_set_updated_data(replace(self.data, summary=summary, selected_month=month))
+
+    @callback
+    def async_shift_month(self, step: int) -> None:
+        """Einen Monat vor oder zurück, an den Rändern stehen bleiben."""
+        if self.data is None or self.selected_month is None:
+            return
+        months = self.data.months
+        if self.selected_month in months:
+            idx = months.index(self.selected_month) + step
+            if 0 <= idx < len(months):
+                self.async_set_month(months[idx])
 
     async def _safe_import(self, data: EdaData) -> None:
         try:

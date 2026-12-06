@@ -96,3 +96,22 @@ def test_long_period_rates():
     # Vorjahr ohne Daten: keine Quote statt Division durch null
     assert comm["prev_year"]["own_consumption_rate"] is None
     assert comm["prev_year"]["autarky"] is None
+
+
+def test_selected_month():
+    from custom_components.eda_portal.parsing import available_months, default_month, month_range
+
+    today = date(2026, 12, 5)
+    assert default_month(today) == date(2026, 11, 1)
+    months = available_months(today)
+    assert months[0] == date(2025, 1, 1) and months[-1] == date(2026, 12, 1)
+    assert len(months) == 24
+    assert month_range(date(2026, 11, 1), today) == (date(2026, 11, 1), date(2026, 11, 30))
+    # laufender Monat endet gestern
+    assert month_range(date(2026, 12, 1), today) == (date(2026, 12, 1), date(2026, 12, 4))
+    mps = extract_meterpoints(load("community.json"))
+    nov = summarize(mps, _days(), today, date(2026, 11, 1))["community"]
+    assert nov["sel"] == nov["prev_month"]
+    # Monat ohne Daten: Quote leer statt Fehler
+    old = summarize(mps, _days(), today, date(2025, 3, 1))["community"]
+    assert old["sel"]["own_consumption_rate"] is None

@@ -194,6 +194,67 @@
       },
       "generation_quote_last_12": {
         "name": "Gemeinschaftsanteil letzte 12 Monate"
+      },
+      "community_shared_sel": {
+        "name": "Geteilt gewählter Monat"
+      },
+      "community_generation_sel": {
+        "name": "Erzeugung gewählter Monat"
+      },
+      "community_feed_sel": {
+        "name": "Einspeisung ins Netz gewählter Monat"
+      },
+      "community_consumption_sel": {
+        "name": "Verbrauch gewählter Monat"
+      },
+      "community_grid_sel": {
+        "name": "Netzbezug gewählter Monat"
+      },
+      "community_received_sel": {
+        "name": "Bezug aus der EEG gewählter Monat"
+      },
+      "community_own_consumption_rate_sel": {
+        "name": "Eigenverbrauchsquote gewählter Monat"
+      },
+      "community_autarky_sel": {
+        "name": "Deckungsgrad gewählter Monat"
+      },
+      "consumption_total_sel": {
+        "name": "Bezug gesamt gewählter Monat"
+      },
+      "consumption_grid_sel": {
+        "name": "Bezug aus dem Netz gewählter Monat"
+      },
+      "consumption_eeg_sel": {
+        "name": "Bezug aus der Gemeinschaft gewählter Monat"
+      },
+      "consumption_quote_sel": {
+        "name": "Gemeinschaftsanteil gewählter Monat"
+      },
+      "generation_total_sel": {
+        "name": "Erzeugung gesamt gewählter Monat"
+      },
+      "generation_grid_sel": {
+        "name": "Einspeisung ins Netz gewählter Monat"
+      },
+      "generation_eeg_sel": {
+        "name": "Abgabe an die Gemeinschaft gewählter Monat"
+      },
+      "generation_quote_sel": {
+        "name": "Gemeinschaftsanteil gewählter Monat"
+      }
+    },
+    "select": {
+      "month": {
+        "name": "Monat"
+      }
+    },
+    "button": {
+      "previous_month": {
+        "name": "Vorheriger Monat"
+      },
+      "next_month": {
+        "name": "Nächster Monat"
       }
     }
   }

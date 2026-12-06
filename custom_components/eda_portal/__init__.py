@@ -10,7 +10,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .api import EdaClient
 from .coordinator import EdaCoordinator
 
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.SELECT, Platform.BUTTON]
 
 type EdaConfigEntry = ConfigEntry[EdaCoordinator]
 

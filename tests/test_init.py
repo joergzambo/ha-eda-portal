@@ -67,8 +67,8 @@ async def test_setup_sensors_and_statistics(
     assert entry.state is ConfigEntryState.LOADED
 
     states = {s.entity_id: s for s in hass.states.async_all("sensor")}
-    # 26 Gemeinschaft (15 + 11 Langzeit) + 6 Zählpunkte x 12 (8 + 4 Quoten)
-    assert len(states) == 26 + 6 * 12, sorted(states)
+    # 34 Gemeinschaft + 6 Zählpunkte x 16
+    assert len(states) == 34 + 6 * 16, sorted(states)
 
     def find(fragment: str):
         hits = [s for eid, s in states.items() if fragment in eid]
@@ -129,3 +129,32 @@ async def test_statistics_fallback_per_day(
         {sid}, "hour", None, {"sum"})
     assert len(stats.get(sid, [])) == 24
     assert abs(stats[sid][-1]["sum"] - 20.381) < 0.02
+
+
+@pytest.mark.freeze_time(FROZEN)
+async def test_month_select_and_buttons(
+    recorder_mock, hass: HomeAssistant, mock_client, entry: MockConfigEntry
+) -> None:
+    await hass.config.async_set_time_zone("Europe/Vienna")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    select = hass.states.get("select.eeg_rc999999_month")
+    assert select is not None and select.state == "2026-11"
+    assert select.attributes["options"][0] == "2026-12"
+    shared_sel = "sensor.eeg_rc999999_shared_selected_month"
+    assert round(float(hass.states.get(shared_sel).state), 1) == 77.4
+    assert hass.states.get(shared_sel).attributes["monat"] == "2026-11"
+
+    # Anderen Monat wählen: Quote leer (keine Daten), Auswahl folgt
+    await hass.services.async_call(
+        "select", "select_option",
+        {"entity_id": "select.eeg_rc999999_month", "option": "2025-03"}, blocking=True)
+    assert hass.states.get("select.eeg_rc999999_month").state == "2025-03"
+    assert float(hass.states.get(shared_sel).state) == 0
+
+    # Taste „Nächster Monat“ springt einen Monat weiter
+    await hass.services.async_call(
+        "button", "press", {"entity_id": "button.eeg_rc999999_next_month"}, blocking=True)
+    assert hass.states.get("select.eeg_rc999999_month").state == "2025-04"

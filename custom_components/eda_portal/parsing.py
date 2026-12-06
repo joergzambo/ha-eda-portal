@@ -172,13 +172,38 @@ class MeterPointDays:
         return t, g, max(t - g, 0.0)
 
 
+def month_range(first: date, today: date) -> tuple[date, date]:
+    """Tage eines Monats, höchstens bis gestern (für den laufenden Monat)."""
+    nxt = (first.replace(day=28) + timedelta(days=4)).replace(day=1)
+    return first, min(nxt - timedelta(days=1), today - timedelta(days=1))
+
+
+def available_months(today: date) -> list[date]:
+    """Monatsersten vom Beginn der Historie bis zum laufenden Monat."""
+    out: list[date] = []
+    cur = history_start(today)
+    while cur <= today.replace(day=1):
+        out.append(cur)
+        cur = (cur.replace(day=28) + timedelta(days=4)).replace(day=1)
+    return out
+
+
+def default_month(today: date) -> date:
+    """Standardmäßig der letzte volle Monat."""
+    return (today.replace(day=1) - timedelta(days=1)).replace(day=1)
+
+
 def summarize(
     meterpoints: list[MeterPoint],
     days: dict[str, MeterPointDays],
     today: date,
+    selected: date | None = None,
 ) -> dict[str, Any]:
-    """Kennzahlen für Sensoren berechnen."""
-    periods = period_ranges(today)
+    """Kennzahlen für Sensoren berechnen. `selected` ist der Monatserste des gewählten Monats."""
+    periods = {
+        **period_ranges(today),
+        "sel": month_range(selected or default_month(today), today),
+    }
 
     mp_out: dict[str, Any] = {}
     common_days: set[date] | None = None

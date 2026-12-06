@@ -194,6 +194,67 @@
       },
       "generation_quote_last_12": {
         "name": "Community share last 12 months"
+      },
+      "community_shared_sel": {
+        "name": "Shared selected month"
+      },
+      "community_generation_sel": {
+        "name": "Generation selected month"
+      },
+      "community_feed_sel": {
+        "name": "Grid feed-in selected month"
+      },
+      "community_consumption_sel": {
+        "name": "Consumption selected month"
+      },
+      "community_grid_sel": {
+        "name": "Grid import selected month"
+      },
+      "community_received_sel": {
+        "name": "Received from community selected month"
+      },
+      "community_own_consumption_rate_sel": {
+        "name": "Self-consumption rate selected month"
+      },
+      "community_autarky_sel": {
+        "name": "Coverage selected month"
+      },
+      "consumption_total_sel": {
+        "name": "Total import selected month"
+      },
+      "consumption_grid_sel": {
+        "name": "Grid import selected month"
+      },
+      "consumption_eeg_sel": {
+        "name": "Community import selected month"
+      },
+      "consumption_quote_sel": {
+        "name": "Community share selected month"
+      },
+      "generation_total_sel": {
+        "name": "Total generation selected month"
+      },
+      "generation_grid_sel": {
+        "name": "Grid feed-in selected month"
+      },
+      "generation_eeg_sel": {
+        "name": "Community delivery selected month"
+      },
+      "generation_quote_sel": {
+        "name": "Community share selected month"
+      }
+    },
+    "select": {
+      "month": {
+        "name": "Month"
+      }
+    },
+    "button": {
+      "previous_month": {
+        "name": "Previous month"
+      },
+      "next_month": {
+        "name": "Next month"
       }
     }
   }
