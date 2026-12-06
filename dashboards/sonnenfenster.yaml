@@ -2,8 +2,8 @@
 # Einfügen: Einstellungen → Dashboards → Dashboard hinzufügen → neues Dashboard öffnen
 # → ⋮ → Dashboard bearbeiten → ⋮ → Raw-Konfigurationseditor → alles ersetzen → Speichern.
 # Es werden nur Standardkarten verwendet, keine zusätzlichen Karten aus HACS nötig.
-# Alle Werte kommen aus sensor.sonnenfenster_dashboard und image.sonnenfenster_sankey
-# und folgen dem gewählten Monat.
+# Alle Werte kommen aus sensor.sonnenfenster_dashboard und den Bildern image.sonnenfenster_sankey
+# und image.sonnenfenster_sankey_total und folgen dem gewählten Monat.
 title: Sonnenfenster
 views:
   - title: Übersicht
@@ -99,6 +99,15 @@ views:
             icon: mdi:transmission-tower
           - type: picture-entity
             entity: image.sonnenfenster_sankey
+            show_name: false
+            show_state: false
+            tap_action:
+              action: none
+          - type: heading
+            heading: Gesamtfluss mit Netzbezug
+            icon: mdi:flash
+          - type: picture-entity
+            entity: image.sonnenfenster_sankey_total
             show_name: false
             show_state: false
             tap_action:

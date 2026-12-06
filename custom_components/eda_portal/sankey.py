@@ -119,3 +119,109 @@ def build_sankey_svg(
         f'role="img" aria-label="Energiefluss der Gemeinschaft">'
         + "".join(parts) + "".join(nodes) + "".join(labels) + legend + note + "</svg>"
     )
+
+
+def build_full_sankey_svg(producers: list[dict[str, Any]], consumers: list[dict[str, Any]]) -> str:
+    """Gesamtfluss maßstabsgetreu: Einspeiser + Netzbezug → Gemeinschaft → Verbraucher + Einspeisung.
+
+    producers: name, total, eeg, grid. consumers: name, total, eeg, grid.
+    """
+    producers = [p for p in producers if (p.get("total") or 0) > 0]
+    consumers = sorted((c for c in consumers if (c.get("total") or 0) > 0),
+                       key=lambda c: c["total"], reverse=True)
+    width = 760
+    if not consumers and not producers:
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 120" width="100%">'
+                + _text(width / 2, 64, "Für diesen Monat gibt es keine Daten.", "middle", size=14)
+                + "</svg>")
+
+    top, gap, row_min, node_w = 14.0, 12.0, 17.0, 12.0
+    lx, mx, rx = 200.0, 390.0, 580.0
+    eeg_total = sum(p["eeg"] for p in producers)
+    feed_total = sum(p["grid"] for p in producers)
+    import_total = sum(c["grid"] for c in consumers)
+    gen_total = eeg_total + feed_total
+    flow_total = max(gen_total + import_total, sum(c["total"] for c in consumers) + feed_total, 1.0)
+    gaps = max(len(producers) + 1, len(consumers) + 1) * gap
+    scale = max(300.0 - gaps, 60.0) / flow_total
+
+    under: list[str] = []
+    over: list[str] = []
+    nodes: list[str] = []
+    labels: list[str] = []
+
+    # rechte Spalte: Verbraucher, dann Einspeisung (Positionen zuerst, die Bänder brauchen sie)
+    right_pos: list[tuple[dict[str, Any], float, float]] = []
+    cur = top
+    for c in consumers:
+        h = max(c["total"] * scale, 3.0)
+        right_pos.append((c, cur, h))
+        cur += max(h, row_min) + gap / 2
+    feed_top = cur + gap / 2
+    feed_h = max(feed_total * scale, 3.0) if feed_total > 0 else 0.0
+
+    # Mitte: Gemeinschaft
+    mid_top = top
+    mid_h = max(eeg_total * scale, 3.0)
+
+    # linke Spalte: Einspeiser, darunter Netzbezug
+    eeg_in = mid_top
+    feed_in = feed_top
+    cur = top
+    for p in producers:
+        he, hg = p["eeg"] * scale, p["grid"] * scale
+        h = max(he + hg, 3.0)
+        if he > 0:
+            over.append(_ribbon(lx + node_w, cur, cur + he, mx, eeg_in, eeg_in + he, TEAL, 0.5))
+        if hg > 0:
+            under.append(_ribbon(lx + node_w, cur + he, cur + he + hg, rx, feed_in, feed_in + hg, GRAY, 0.3))
+        eeg_in += he
+        feed_in += hg
+        nodes.append(f'<rect x="{lx}" y="{cur:.1f}" width="{node_w}" height="{h:.1f}" rx="2" fill="{ORANGE}"/>')
+        mid = cur + h / 2
+        labels.append(_text(lx - 8, mid + 4, f"{p['name']}  {de(p['total'])} kWh", "end"))
+        cur += max(h, row_min) + gap / 2
+    import_top = cur + gap / 2
+    import_h = max(import_total * scale, 3.0) if import_total > 0 else 0.0
+    if import_total > 0:
+        nodes.append(f'<rect x="{lx}" y="{import_top:.1f}" width="{node_w}" height="{import_h:.1f}" rx="2" fill="{GRAY}"/>')
+        labels.append(_text(lx - 8, import_top + import_h / 2 - 1, "Netzbezug", "end", 500))
+        labels.append(_text(lx - 8, import_top + import_h / 2 + 14, f"{de(import_total)} kWh", "end"))
+
+    # Mitte zeichnen
+    if eeg_total > 0:
+        nodes.append(f'<rect x="{mx}" y="{mid_top:.1f}" width="{node_w}" height="{mid_h:.1f}" rx="2" fill="{TEAL}"/>')
+        labels.append(_text(mx + 20, mid_top + mid_h + 14, "Gemeinschaft", "start", 500))
+        labels.append(_text(mx + 20, mid_top + mid_h + 28, f"{de(eeg_total)} kWh"))
+
+    # Verbraucher + Bänder
+    src_eeg = mid_top
+    src_imp = import_top
+    for c, y, h in right_pos:
+        he, hg = c["eeg"] * scale, c["grid"] * scale
+        if he > 0:
+            over.append(_ribbon(mx + node_w, src_eeg, src_eeg + he, rx, y, y + he, TEAL, 0.5))
+        if hg > 0:
+            under.append(_ribbon(lx + node_w, src_imp, src_imp + hg, rx, y + he, y + he + hg, GRAY, 0.3))
+        src_eeg += he
+        src_imp += hg
+        nodes.append(f'<rect x="{rx}" y="{y:.1f}" width="{node_w}" height="{h:.1f}" rx="2" fill="{BLUE}"/>')
+        labels.append(_text(rx + 20, y + h / 2 + 4, f"{c['name']}  {de(c['total'])} kWh"))
+    if feed_total > 0:
+        nodes.append(f'<rect x="{rx}" y="{feed_top:.1f}" width="{node_w}" height="{feed_h:.1f}" rx="2" fill="{GRAY}"/>')
+        labels.append(_text(rx + 20, feed_top + feed_h / 2 + 4, f"Ins Netz  {de(feed_total)} kWh"))
+
+    bottom = max(feed_top + feed_h, import_top + import_h, cur)
+    foot = bottom + 18
+    legend = (
+        f'<rect x="20" y="{foot:.1f}" width="10" height="10" rx="2" fill="{TEAL}"/>'
+        + _text(36, foot + 9, "aus der Gemeinschaft", size=11)
+        + f'<rect x="200" y="{foot:.1f}" width="10" height="10" rx="2" fill="{GRAY}"/>'
+        + _text(216, foot + 9, "aus dem Netz bzw. ins Netz", size=11)
+    )
+    height = foot + 26
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height:.0f}" width="100%" '
+        f'role="img" aria-label="Gesamtfluss der Gemeinschaft inklusive Netzbezug">'
+        + "".join(under) + "".join(over) + "".join(nodes) + "".join(labels) + legend + "</svg>"
+    )

@@ -11,7 +11,7 @@ from homeassistant.util import dt as dt_util
 from . import EdaConfigEntry
 from .coordinator import EdaCoordinator
 from .ids import fixed_id, migrate_entity_id
-from .sankey import build_sankey_svg
+from .sankey import build_full_sankey_svg, build_sankey_svg
 from .select import community_device
 
 
@@ -19,22 +19,25 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: EdaConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
-    migrate_entity_id(hass, "image", f"{coordinator.data.community_id}_sankey", "sankey")
-    async_add_entities([EdaSankeyImage(coordinator, hass)])
+    for key in ("sankey", "sankey_total"):
+        migrate_entity_id(hass, "image", f"{coordinator.data.community_id}_{key}", key)
+    async_add_entities([EdaSankeyImage(coordinator, hass, "sankey"),
+                        EdaSankeyImage(coordinator, hass, "sankey_total")])
 
 
 class EdaSankeyImage(CoordinatorEntity[EdaCoordinator], ImageEntity):
-    """Sankey-Grafik des gewählten Monats."""
+    """Sankey-Grafik des gewählten Monats (Gemeinschaft oder Gesamtfluss inkl. Netzbezug)."""
 
     _attr_has_entity_name = True
-    _attr_translation_key = "sankey"
     _attr_content_type = "image/svg+xml"
 
-    def __init__(self, coordinator: EdaCoordinator, hass: HomeAssistant) -> None:
+    def __init__(self, coordinator: EdaCoordinator, hass: HomeAssistant, key: str) -> None:
         CoordinatorEntity.__init__(self, coordinator)
         ImageEntity.__init__(self, hass)
-        self._attr_unique_id = f"{coordinator.data.community_id}_sankey"
-        self.entity_id = fixed_id("image", "sankey")
+        self._full = key == "sankey_total"
+        self._attr_translation_key = key
+        self._attr_unique_id = f"{coordinator.data.community_id}_{key}"
+        self.entity_id = fixed_id("image", key)
         self._attr_device_info = community_device(coordinator)
         self._attr_image_last_updated = dt_util.utcnow()
 
@@ -56,6 +59,9 @@ class EdaSankeyImage(CoordinatorEntity[EdaCoordinator], ImageEntity):
                 producers.append({"name": mp.name, "total": block["total"],
                                   "eeg": block["eeg"], "grid": block["grid"]})
             else:
-                consumers.append({"name": mp.name, "eeg": block["eeg"]})
+                consumers.append({"name": mp.name, "eeg": block["eeg"],
+                                  "total": block["total"], "grid": block["grid"]})
                 grid_import += block["grid"]
+        if self._full:
+            return build_full_sankey_svg(producers, consumers).encode("utf-8")
         return build_sankey_svg(producers, consumers, grid_import).encode("utf-8")

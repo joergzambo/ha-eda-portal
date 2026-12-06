@@ -16,6 +16,9 @@ Inoffizielle Home-Assistant-Integration für österreichische Energiegemeinschaf
 <p align="center"><img src="docs/sankey-beispiel.png" alt="Beispiel: Energiefluss einer Gemeinschaft im Monat" width="720"></p>
 <p align="center"><sub>Beispiel mit anonymisierten Zählpunkten: Zwei Erzeuger liefern, ein Teil bleibt in der Gemeinschaft, der Rest geht ins Netz.</sub></p>
 
+<p align="center"><img src="docs/sankey-gesamt-beispiel.png" alt="Beispiel: Gesamtfluss inklusive Netzbezug" width="720"></p>
+<p align="center"><sub>Derselbe Monat als Gesamtfluss: Mit dem Netzbezug sieht man, wie viel vom Verbrauch noch aus dem Netz kommt.</sub></p>
+
 > **Hinweis:** Das EDA-Portal hat keine offizielle Schnittstelle. Die Integration nutzt dieselben Abfragen wie die Weboberfläche des Portals. Wenn das Portal geändert wird, kann sie ohne Vorwarnung aufhören zu funktionieren. Nicht von der EDA GmbH unterstützt, keine Gewähr.
 
 ## Wofür das Ganze?
@@ -40,6 +43,7 @@ Die Eigenverbrauchsquote steigt, wenn mehr Verbrauch in die Erzeugungszeiten fä
 - **Monat zum Blättern:** Die Auswahl „Monat“ (z. B. `2026-11`) und die Tasten „Vorheriger Monat“ / „Nächster Monat“ stellen ein, was alle Sensoren „… gewählter Monat“ zeigen. Verfügbar sind alle Monate ab Jänner des Vorjahres.
 - **Dashboard-Daten:** eine Entität `sensor.sonnenfenster_dashboard`, die alle Werte des gewählten Monats als Attribute bündelt
 - **Energiefluss als Bild:** `image.sonnenfenster_sankey`, eine Sankey-Grafik von Erzeugern über Gemeinschaft und Netz zu den Verbrauchern
+- **Gesamtfluss mit Netzbezug:** `image.sonnenfenster_sankey_total`, maßstabsgetreu mit Netzbezug und Einspeisung. Sie zeigt, wie klein der Gemeinschaftsanteil im Vergleich zum gesamten Verbrauch ist.
 - Letzter vollständiger Datentag
 
 ### Ein Gerät pro Zählpunkt
@@ -70,7 +74,7 @@ Das Dashboard zeigt:
 - oben „Zurück“, Monatsauswahl und „Weiter“ zum Blättern durch die Monate
 - Eigenverbrauch und Deckungsgrad als Anzeigen (grün, gelb, rot)
 - die Energiebilanz des Monats
-- den **Energiefluss als Sankey-Grafik**
+- den **Energiefluss als Sankey-Grafik** und den **Gesamtfluss inklusive Netzbezug**
 - den Anteil je Zählpunkt als Tabelle mit Balken
 - den Vergleich der Zeiträume (laufender Monat, Vormonat, Jahr, Vorjahr, 12 Monate)
 

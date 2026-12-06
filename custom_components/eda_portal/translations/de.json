@@ -263,6 +263,9 @@
     "image": {
       "sankey": {
         "name": "Energiefluss"
+      },
+      "sankey_total": {
+        "name": "Gesamtfluss"
       }
     }
   }
