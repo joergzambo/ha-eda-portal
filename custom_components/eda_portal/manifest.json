@@ -1,6 +1,6 @@
 {
   "domain": "eda_portal",
-  "name": "EDA-Portal Energiegemeinschaft",
+  "name": "Sonnenfenster – EDA Energiegemeinschaft",
   "codeowners": ["@joergzambo"],
   "config_flow": true,
   "dependencies": ["recorder"],

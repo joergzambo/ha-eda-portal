@@ -1,6 +1,6 @@
-<p align="center"><img src="logo.png" alt="EDA-Portal Energiegemeinschaft" width="160"></p>
+<p align="center"><img src="logo.png" alt="Sonnenfenster" width="160"></p>
 
-# EDA-Portal Energiegemeinschaft für Home Assistant
+# Sonnenfenster – EDA Energiegemeinschaft für Home Assistant
 
 Inoffizielle Home-Assistant-Integration für österreichische Energiegemeinschaften (EEG, BEG, GEA), die im [EDA-Portal](https://prod.eda-portal.at/) verwaltet werden.
 
@@ -41,8 +41,8 @@ Stundenwerte aus den Viertelstundendaten, beim ersten Start rückwirkend befüll
 
 1. HACS → ⋮ → **Benutzerdefinierte Repositories**
 2. URL dieses Repos eintragen, Typ **Integration**
-3. „EDA-Portal Energiegemeinschaft“ herunterladen und Home Assistant neu starten
-4. Einstellungen → Geräte & Dienste → **Integration hinzufügen** → „EDA-Portal“
+3. „Sonnenfenster – EDA Energiegemeinschaft“ herunterladen und Home Assistant neu starten
+4. Einstellungen → Geräte & Dienste → **Integration hinzufügen** → „Sonnenfenster“
 5. E-Mail und Passwort des Portals eingeben. Bei mehreren Gemeinschaften wählst du eine aus.
 
 ## Manuelle Installation

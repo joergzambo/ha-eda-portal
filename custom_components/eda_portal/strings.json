@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "EDA-Portal",
+        "title": "Sonnenfenster",
         "description": "Sign in with your EDA portal account. The integration only reads data and never changes anything in the portal.",
         "data": {
           "email": "E-Mail",

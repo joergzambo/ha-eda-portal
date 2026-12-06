@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "EDA-Portal",
+        "title": "Sonnenfenster",
         "description": "Melde dich mit deinem Zugang zum EDA-Portal an. Die Integration liest nur Daten und ändert nichts im Portal. Empfehlung: eigener Portal-Benutzer für Home Assistant.",
         "data": {
           "email": "E-Mail",
