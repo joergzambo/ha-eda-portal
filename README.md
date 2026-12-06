@@ -47,7 +47,7 @@ Eine fertige Vorlage liegt in [`dashboards/sonnenfenster.yaml`](dashboards/sonne
 2. ⋮ → **Dashboard bearbeiten** → ⋮ → **Raw-Konfigurationseditor**
 3. Inhalt der Datei einfügen und speichern
 
-Oben blätterst du mit „Zurück“ und „Weiter“ durch die Monate. Danach folgen Eigenverbrauch und Deckungsgrad als Anzeigen, die Energiebilanz, der Anteil je Zählpunkt und der Vergleich der Zeiträume. Alle Werte kommen aus der Entität `sensor.sonnenfenster_dashboard`. Ihre ID und die von `select.sonnenfenster_month` sowie `button.sonnenfenster_previous_month` / `button.sonnenfenster_next_month` sind fest und hängen nicht von der Spracheinstellung ab.
+Oben blätterst du mit „Zurück“ und „Weiter“ durch die Monate. Danach folgen Eigenverbrauch und Deckungsgrad als Anzeigen, die Energiebilanz, der **Energiefluss als Sankey-Grafik** (Einspeiser → Gemeinschaft oder Netz → Verbraucher), der Anteil je Zählpunkt und der Vergleich der Zeiträume. Die Grafik zeichnet die Integration selbst (Entität `image.sonnenfenster_sankey`), du brauchst keine Zusatzkarte. Die Werte kommen aus der Entität `sensor.sonnenfenster_dashboard`. Ihre ID und die von `select.sonnenfenster_month` sowie `button.sonnenfenster_previous_month` / `button.sonnenfenster_next_month` sind fest und hängen nicht von der Spracheinstellung ab.
 
 ## Installation über HACS
 

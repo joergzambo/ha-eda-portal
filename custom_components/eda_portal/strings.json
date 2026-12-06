@@ -259,6 +259,11 @@
       "next_month": {
         "name": "Next month"
       }
+    },
+    "image": {
+      "sankey": {
+        "name": "Energy flow"
+      }
     }
   }
 }
