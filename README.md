@@ -39,6 +39,16 @@ Stundenwerte aus den Viertelstundendaten, beim ersten Start rückwirkend befüll
 - **Eigener Benutzer:** Leg für Home Assistant am besten einen eigenen Portal-Benutzer an, statt deinen persönlichen Zugang zu verwenden.
 - **Nutzungsbedingungen:** Bitte beachte die Nutzungsbedingungen des EDA-Portals. Im Zweifel frag beim EDA-Support nach, ob automatisierte, lesende Abfragen in Ordnung sind.
 
+## Dashboard
+
+Eine fertige Vorlage liegt in [`dashboards/sonnenfenster.yaml`](dashboards/sonnenfenster.yaml). Sie braucht nur Standardkarten von Home Assistant, keine zusätzlichen Karten aus HACS:
+
+1. Einstellungen → Dashboards → **Dashboard hinzufügen** → neues Dashboard öffnen
+2. ⋮ → **Dashboard bearbeiten** → ⋮ → **Raw-Konfigurationseditor**
+3. Inhalt der Datei einfügen und speichern
+
+Oben blätterst du mit „Zurück“ und „Weiter“ durch die Monate. Danach folgen Eigenverbrauch und Deckungsgrad als Anzeigen, die Energiebilanz, der Anteil je Zählpunkt und der Vergleich der Zeiträume. Alle Werte kommen aus der Entität `sensor.sonnenfenster_dashboard`. Ihre ID und die von `select.sonnenfenster_month` sowie `button.sonnenfenster_previous_month` / `button.sonnenfenster_next_month` sind fest und hängen nicht von der Spracheinstellung ab.
+
 ## Installation über HACS
 
 1. HACS → ⋮ → **Benutzerdefinierte Repositories**

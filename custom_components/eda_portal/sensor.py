@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 from . import EdaConfigEntry
 from .const import DOMAIN, PORTAL_TIMEZONE
 from .coordinator import EdaCoordinator, EdaData
+from .ids import fixed_id, migrate_entity_id
 from .parsing import MeterPoint
 
 
@@ -124,6 +125,8 @@ async def async_setup_entry(
             if desc.consumption_only and mp.is_generation:
                 continue
             entities.append(MeterPointSensor(coordinator, desc, mp))
+    migrate_entity_id(hass, "sensor", f"{data.community_id}_dashboard", "dashboard")
+    entities.append(DashboardSensor(coordinator))
     async_add_entities(entities)
 
 
@@ -212,3 +215,64 @@ class MeterPointSensor(_Base):
 
     def _block(self) -> dict[str, Any] | None:
         return self.coordinator.data.summary.get("meterpoints", {}).get(self._zp)
+
+
+DASHBOARD_PERIODS = ("month", "prev_month", "year", "prev_year", "last_12")
+
+
+class DashboardSensor(_Base):
+    """Alle Werte für das Dashboard in einer Entität (Attribute), unabhängig von Spracheinstellung."""
+
+    _attr_translation_key = "dashboard"
+    _unrecorded_attributes = frozenset(
+        {"monat", "letzter_tag", "teilnehmer", "zeitraeume", "own_consumption_rate", "autarky",
+         "shared", "generation", "feed", "consumption", "grid", "received"}
+    )
+
+    def __init__(self, coordinator: EdaCoordinator) -> None:
+        super().__init__(coordinator)
+        self.entity_description = EdaSensorDescription(
+            key="dashboard", translation_key="dashboard", period="meta", field="last_day")
+        data: EdaData = coordinator.data
+        self._attr_unique_id = f"{data.community_id}_dashboard"
+        self.entity_id = fixed_id("sensor", "dashboard")
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, data.community_id)})
+
+    def _block(self) -> dict[str, Any] | None:
+        return self.coordinator.data.summary.get("community")
+
+    @property
+    def native_value(self) -> str | None:
+        month = self.coordinator.data.selected_month
+        return f"{month.year}-{month.month:02d}" if month else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        data: EdaData = self.coordinator.data
+        community = data.summary.get("community") or {}
+        sel = dict(community.get("sel") or {})
+        people = []
+        for mp in data.meterpoints:
+            block = (data.summary.get("meterpoints", {}).get(mp.zp) or {}).get("sel")
+            if not block:
+                continue
+            people.append({
+                "name": mp.name,
+                "rolle": "erzeuger" if mp.is_generation else "verbraucher",
+                "gesamt": block["total"], "netz": block["grid"],
+                "eeg": block["eeg"], "quote": block["quote"],
+            })
+        periods = {
+            p: {k: (community.get(p) or {}).get(k)
+                for k in ("own_consumption_rate", "autarky", "shared")}
+            for p in DASHBOARD_PERIODS
+        }
+        month = data.selected_month
+        return {
+            "monat": f"{month.year}-{month.month:02d}" if month else None,
+            "letzter_tag": (community.get("last_day").isoformat()
+                            if community.get("last_day") else None),
+            **sel,
+            "teilnehmer": people,
+            "zeitraeume": periods,
+        }

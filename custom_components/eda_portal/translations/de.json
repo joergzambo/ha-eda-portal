@@ -242,6 +242,9 @@
       },
       "generation_quote_sel": {
         "name": "Gemeinschaftsanteil gewählter Monat"
+      },
+      "dashboard": {
+        "name": "Dashboard-Daten"
       }
     },
     "select": {

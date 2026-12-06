@@ -242,6 +242,9 @@
       },
       "generation_quote_sel": {
         "name": "Community share selected month"
+      },
+      "dashboard": {
+        "name": "Dashboard data"
       }
     },
     "select": {

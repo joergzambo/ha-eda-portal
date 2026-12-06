@@ -14,6 +14,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from . import EdaConfigEntry
 from .const import DOMAIN
 from .coordinator import EdaCoordinator
+from .ids import fixed_id, migrate_entity_id
 
 
 def month_label(month: date) -> str:
@@ -36,7 +37,9 @@ def community_device(coordinator: EdaCoordinator) -> DeviceInfo:
 async def async_setup_entry(
     hass: HomeAssistant, entry: EdaConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
-    async_add_entities([EdaMonthSelect(entry.runtime_data)])
+    coordinator = entry.runtime_data
+    migrate_entity_id(hass, "select", f"{coordinator.data.community_id}_month", "month")
+    async_add_entities([EdaMonthSelect(coordinator)])
 
 
 class EdaMonthSelect(CoordinatorEntity[EdaCoordinator], SelectEntity, RestoreEntity):
@@ -48,6 +51,7 @@ class EdaMonthSelect(CoordinatorEntity[EdaCoordinator], SelectEntity, RestoreEnt
     def __init__(self, coordinator: EdaCoordinator) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.data.community_id}_month"
+        self.entity_id = fixed_id("select", "month")
         self._attr_device_info = community_device(coordinator)
 
     @property

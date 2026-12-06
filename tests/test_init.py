@@ -67,8 +67,8 @@ async def test_setup_sensors_and_statistics(
     assert entry.state is ConfigEntryState.LOADED
 
     states = {s.entity_id: s for s in hass.states.async_all("sensor")}
-    # 34 Gemeinschaft + 6 Zählpunkte x 16
-    assert len(states) == 34 + 6 * 16, sorted(states)
+    # 34 Gemeinschaft + Dashboard-Daten + 6 Zählpunkte x 16
+    assert len(states) == 34 + 1 + 6 * 16, sorted(states)
 
     def find(fragment: str):
         hits = [s for eid, s in states.items() if fragment in eid]
@@ -140,7 +140,7 @@ async def test_month_select_and_buttons(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done(wait_background_tasks=True)
 
-    select = hass.states.get("select.eeg_rc999999_month")
+    select = hass.states.get("select.sonnenfenster_month")
     assert select is not None and select.state == "2026-11"
     assert select.attributes["options"][0] == "2026-12"
     shared_sel = "sensor.eeg_rc999999_shared_selected_month"
@@ -150,11 +150,49 @@ async def test_month_select_and_buttons(
     # Anderen Monat wählen: Quote leer (keine Daten), Auswahl folgt
     await hass.services.async_call(
         "select", "select_option",
-        {"entity_id": "select.eeg_rc999999_month", "option": "2025-03"}, blocking=True)
-    assert hass.states.get("select.eeg_rc999999_month").state == "2025-03"
+        {"entity_id": "select.sonnenfenster_month", "option": "2025-03"}, blocking=True)
+    assert hass.states.get("select.sonnenfenster_month").state == "2025-03"
     assert float(hass.states.get(shared_sel).state) == 0
 
     # Taste „Nächster Monat“ springt einen Monat weiter
     await hass.services.async_call(
-        "button", "press", {"entity_id": "button.eeg_rc999999_next_month"}, blocking=True)
-    assert hass.states.get("select.eeg_rc999999_month").state == "2025-04"
+        "button", "press", {"entity_id": "button.sonnenfenster_next_month"}, blocking=True)
+    assert hass.states.get("select.sonnenfenster_month").state == "2025-04"
+
+
+@pytest.mark.freeze_time(FROZEN)
+async def test_dashboard_templates(
+    recorder_mock, hass: HomeAssistant, mock_client, entry: MockConfigEntry
+) -> None:
+    from pathlib import Path
+
+    import yaml
+    from homeassistant.helpers.template import Template
+
+    await hass.config.async_set_time_zone("Europe/Vienna")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    state = hass.states.get("sensor.sonnenfenster_dashboard")
+    assert state is not None and state.state == "2026-11"
+    assert round(state.attributes["shared"], 1) == 77.4
+    assert hass.states.get("select.sonnenfenster_month") is not None
+    assert hass.states.get("button.sonnenfenster_next_month") is not None
+
+    board = yaml.safe_load((Path(__file__).parents[1] / "dashboards/sonnenfenster.yaml").read_text())
+    rendered = []
+
+    def walk(card):
+        if card.get("type") == "markdown":
+            rendered.append(Template(card["content"], hass).async_render(parse_result=False))
+        for sub in card.get("cards", []):
+            walk(sub)
+
+    for section in board["views"][0]["sections"]:
+        for card in section["cards"]:
+            walk(card)
+    text = "\n".join(rendered)
+    assert "77,4 kWh" in text
+    assert "Erzeuger" in text and "Verbraucher" in text and "Vormonat" in text
+    assert "█" in text

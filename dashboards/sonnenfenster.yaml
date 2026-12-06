@@ -1,0 +1,140 @@
+# Sonnenfenster – Dashboard-Vorlage
+# Einfügen: Einstellungen → Dashboards → Dashboard hinzufügen → neues Dashboard öffnen
+# → ⋮ → Dashboard bearbeiten → ⋮ → Raw-Konfigurationseditor → alles ersetzen → Speichern.
+# Es werden nur Standardkarten verwendet, keine zusätzlichen Karten aus HACS nötig.
+# Alle Werte kommen aus sensor.sonnenfenster_dashboard und folgen dem gewählten Monat.
+title: Sonnenfenster
+views:
+  - title: Übersicht
+    path: uebersicht
+    icon: mdi:solar-power-variant
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Sonnenfenster
+            heading_style: title
+            icon: mdi:solar-power-variant
+          - type: horizontal-stack
+            cards:
+              - type: tile
+                entity: button.sonnenfenster_previous_month
+                name: Zurück
+                icon: mdi:chevron-left
+                vertical: true
+                tap_action:
+                  action: perform-action
+                  perform_action: button.press
+                  target:
+                    entity_id: button.sonnenfenster_previous_month
+              - type: tile
+                entity: select.sonnenfenster_month
+                name: Monat
+                icon: mdi:calendar-month
+                vertical: true
+              - type: tile
+                entity: button.sonnenfenster_next_month
+                name: Weiter
+                icon: mdi:chevron-right
+                vertical: true
+                tap_action:
+                  action: perform-action
+                  perform_action: button.press
+                  target:
+                    entity_id: button.sonnenfenster_next_month
+          - type: horizontal-stack
+            cards:
+              - type: gauge
+                entity: sensor.sonnenfenster_dashboard
+                attribute: own_consumption_rate
+                name: Eigenverbrauch
+                unit: "%"
+                min: 0
+                max: 100
+                needle: false
+                severity:
+                  green: 60
+                  yellow: 30
+                  red: 0
+              - type: gauge
+                entity: sensor.sonnenfenster_dashboard
+                attribute: autarky
+                name: Deckungsgrad
+                unit: "%"
+                min: 0
+                max: 100
+                needle: false
+                severity:
+                  green: 30
+                  yellow: 10
+                  red: 0
+          - type: markdown
+            title: Energiebilanz
+            content: |-
+              {% set d = states.sensor.sonnenfenster_dashboard.attributes %}
+              {% macro n(x) %}{{ '%.1f'|format(x|float(0))|replace('.', ',') }}{% endmacro %}
+              {% if d.generation is defined and d.generation > 0 %}
+              **Erzeugung** {{ n(d.generation) }} kWh
+              · davon **{{ n(d.shared) }} kWh** in der Gemeinschaft
+              ({{ n(d.own_consumption_rate) }} %)
+              · **{{ n(d.feed) }} kWh** ins Netz
+
+              {% endif %}
+              {% if d.consumption is defined and d.consumption > 0 %}
+              **Verbrauch** {{ n(d.consumption) }} kWh
+              · davon **{{ n(d.received) }} kWh** aus der Gemeinschaft
+              ({{ n(d.autarky) }} %)
+              · **{{ n(d.grid) }} kWh** aus dem Netz
+              {% endif %}
+              {% if (d.generation | default(0)) == 0 and (d.consumption | default(0)) == 0 %}
+              Für diesen Monat gibt es keine Daten.
+              {% endif %}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Energiefluss je Zählpunkt
+            icon: mdi:transmission-tower
+          - type: markdown
+            content: |-
+              {% set d = states.sensor.sonnenfenster_dashboard.attributes %}
+              {% macro n(x) %}{{ '%.1f'|format(x|float(0))|replace('.', ',') }}{% endmacro %}
+              {% macro bar(q) %}{% set k = ((q | float(0)) / 5) | round(0) | int %}{{ '█' * k }}{{ '░' * (20 - k) }}{% endmacro %}
+              {% set p = d.teilnehmer | default([]) %}
+              {% if p | length > 0 %}
+              **Erzeuger** – Anteil der Erzeugung, der in der Gemeinschaft bleibt
+
+              | Zählpunkt | Anteil | kWh in EEG / gesamt |
+              |---|---|---|
+              {% for x in p if x.rolle == 'erzeuger' -%}
+              | {{ x.name }} | {{ bar(x.quote) }} {{ n(x.quote) }} % | {{ n(x.eeg) }} / {{ n(x.gesamt) }} |
+              {% endfor %}
+              **Verbraucher** – Anteil des Bezugs aus der Gemeinschaft
+
+              | Zählpunkt | Anteil | kWh aus EEG / gesamt |
+              |---|---|---|
+              {% for x in p if x.rolle == 'verbraucher' -%}
+              | {{ x.name }} | {{ bar(x.quote) }} {{ n(x.quote) }} % | {{ n(x.eeg) }} / {{ n(x.gesamt) }} |
+              {% endfor %}
+              {% else %}
+              Keine Zählpunktdaten für diesen Monat.
+              {% endif %}
+          - type: heading
+            heading: Zeiträume im Vergleich
+            icon: mdi:chart-timeline-variant
+          - type: markdown
+            content: |-
+              {% set z = state_attr('sensor.sonnenfenster_dashboard', 'zeitraeume') or {} %}
+              {% macro n(x) %}{{ '%.1f'|format(x|float(0))|replace('.', ',') }}{% endmacro %}
+              {% set namen = {'month': 'Laufender Monat', 'prev_month': 'Vormonat', 'year': 'Dieses Jahr', 'prev_year': 'Vorjahr', 'last_12': 'Letzte 12 Monate'} %}
+              | Zeitraum | Eigenverbrauch | Deckungsgrad | Geteilt |
+              |---|---|---|---|
+              {% for k, name in namen.items() if z[k] is defined and z[k].shared | float(0) > 0 -%}
+              | {{ name }} | {{ n(z[k].own_consumption_rate) }} % | {{ n(z[k].autarky) }} % | {{ n(z[k].shared) }} kWh |
+              {% endfor %}
+          - type: markdown
+            content: |-
+              {% set d = states.sensor.sonnenfenster_dashboard.attributes %}
+              <sub>Letzter vollständiger Datentag: {{ d.letzter_tag | default('unbekannt') }}.
+              Das Portal liefert die Werte erst am Folgetag.</sub>
