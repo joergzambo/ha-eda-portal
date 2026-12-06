@@ -29,7 +29,7 @@ from .parsing import MeterPoint
 class EdaSensorDescription(SensorEntityDescription):
     """Beschreibung: Zeitraum + Feld."""
 
-    period: str  # "day", "month", "prev_month" oder "meta"
+    period: str  # "day", "month", "prev_month", "year", "prev_year", "last_12" oder "meta"
     field: str
     generation_only: bool = False
     consumption_only: bool = False
@@ -54,6 +54,8 @@ def _percent(key: str, period: str, field: str, **kw: Any) -> EdaSensorDescripti
     )
 
 
+LONG_PERIODS = ("prev_month", "year", "prev_year", "last_12")
+
 COMMUNITY_SENSORS: tuple[EdaSensorDescription, ...] = (
     _energy("community_shared_day", "day", "shared"),
     _energy("community_generation_day", "day", "generation"),
@@ -69,6 +71,10 @@ COMMUNITY_SENSORS: tuple[EdaSensorDescription, ...] = (
     _percent("community_autarky_month", "month", "autarky"),
     _percent("community_own_consumption_rate_day", "day", "own_consumption_rate"),
     _percent("community_autarky_day", "day", "autarky"),
+    *(_percent(f"community_own_consumption_rate_{p}", p, "own_consumption_rate")
+      for p in LONG_PERIODS),
+    *(_percent(f"community_autarky_{p}", p, "autarky") for p in LONG_PERIODS),
+    *(_energy(f"community_shared_{p}", p, "shared") for p in ("year", "prev_year", "last_12")),
     EdaSensorDescription(key="last_data_day", translation_key="last_data_day",
                          period="meta", field="last_day", device_class=SensorDeviceClass.DATE),
 )
@@ -81,6 +87,7 @@ METERPOINT_SENSORS: tuple[EdaSensorDescription, ...] = (
     _energy("consumption_grid_month", "month", "grid", consumption_only=True),
     _energy("consumption_eeg_month", "month", "eeg", consumption_only=True),
     _percent("consumption_quote_month", "month", "quote", consumption_only=True),
+    *(_percent(f"consumption_quote_{p}", p, "quote", consumption_only=True) for p in LONG_PERIODS),
     _energy("generation_total_day", "day", "total", generation_only=True),
     _energy("generation_grid_day", "day", "grid", generation_only=True),
     _energy("generation_eeg_day", "day", "eeg", generation_only=True),
@@ -88,6 +95,7 @@ METERPOINT_SENSORS: tuple[EdaSensorDescription, ...] = (
     _energy("generation_grid_month", "month", "grid", generation_only=True),
     _energy("generation_eeg_month", "month", "eeg", generation_only=True),
     _percent("generation_quote_month", "month", "quote", generation_only=True),
+    *(_percent(f"generation_quote_{p}", p, "quote", generation_only=True) for p in LONG_PERIODS),
     EdaSensorDescription(key="last_data_day", translation_key="last_data_day",
                          period="meta", field="last_day", device_class=SensorDeviceClass.DATE),
 )

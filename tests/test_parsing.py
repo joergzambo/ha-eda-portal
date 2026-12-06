@@ -72,3 +72,27 @@ def test_hourly_complete():
     rows2 = complete_hours(hours, datetime(2026, 12, 2, 10))
     assert rows2[0][0] == datetime(2026, 12, 2, 11)
     assert len(rows2) == 13
+
+
+def test_period_ranges():
+    from custom_components.eda_portal.parsing import period_ranges, history_start
+
+    r = period_ranges(date(2026, 12, 5))
+    assert r["prev_month"] == (date(2026, 11, 1), date(2026, 11, 30))
+    assert r["year"] == (date(2026, 1, 1), date(2026, 12, 4))
+    assert r["prev_year"] == (date(2025, 1, 1), date(2025, 12, 31))
+    assert r["last_12"] == (date(2025, 12, 5), date(2026, 12, 4))
+    assert history_start(date(2026, 1, 1)) == date(2025, 1, 1)
+    # Januar: Vormonat liegt im Vorjahr
+    assert period_ranges(date(2026, 1, 15))["prev_month"] == (date(2025, 12, 1), date(2025, 12, 31))
+
+
+def test_long_period_rates():
+    mps = extract_meterpoints(load("community.json"))
+    comm = summarize(mps, _days(), date(2026, 12, 5))["community"]
+    # Die Fixture enthält nur Nov/Dez: Jahres- und 12-Monats-Quote enthalten diese Werte
+    assert comm["year"]["own_consumption_rate"] is not None
+    assert comm["last_12"]["shared"] >= comm["prev_month"]["shared"]
+    # Vorjahr ohne Daten: keine Quote statt Division durch null
+    assert comm["prev_year"]["own_consumption_rate"] is None
+    assert comm["prev_year"]["autarky"] is None

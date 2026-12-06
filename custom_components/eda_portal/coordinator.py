@@ -39,6 +39,7 @@ from .parsing import (
     complete_hours,
     daily,
     extract_meterpoints,
+    history_start,
     hourly,
     parse_points,
     summarize,
@@ -119,14 +120,12 @@ class EdaCoordinator(DataUpdateCoordinator[EdaData]):
             details = await self.client.community(self.community_id)
             meterpoints = extract_meterpoints(details)
             today = dt_util.now(self._portal_tz).date()
-            start = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
+            start = history_start(today)
 
             days: dict[str, MeterPointDays] = {}
             for mp in meterpoints:
-                total = await self.client.meterpoint_series(
-                    self.community_id, mp.zp, "g", start, today, "day")
-                grid = await self.client.meterpoint_series(
-                    self.community_id, mp.zp, "p", start, today, "day")
+                total = await self._day_series(mp.zp, "g", start, today)
+                grid = await self._day_series(mp.zp, "p", start, today)
                 days[mp.zp] = MeterPointDays(daily(parse_points(total)), daily(parse_points(grid)))
             summary = summarize(meterpoints, days, today)
         except EdaAuthError as err:
@@ -263,6 +262,24 @@ class EdaCoordinator(DataUpdateCoordinator[EdaData]):
         for key, series, label in COMMUNITY_STATS:
             sid = self._stat_id(community_owner, key)
             self._write(sid, f"EEG {data.community_name} – {label}", comm[series], last[sid])
+
+    async def _day_series(self, zp: str, part: str, start: date, end: date) -> list:
+        """Tageswerte über einen langen Zeitraum; bei Fehler in Blöcken zu je 92 Tagen."""
+        try:
+            return await self.client.meterpoint_series(
+                self.community_id, zp, part, start, end, "day")
+        except EdaAuthError:
+            raise
+        except EdaError:
+            _LOGGER.debug("Langer Zeitraum für %s abgelehnt, hole in Blöcken", zp)
+        rows: list = []
+        chunk_start = start
+        while chunk_start <= end:
+            chunk_end = min(chunk_start + timedelta(days=91), end)
+            rows.extend(await self.client.meterpoint_series(
+                self.community_id, zp, part, chunk_start, chunk_end, "day"))
+            chunk_start = chunk_end + timedelta(days=1)
+        return rows
 
     async def _quarter_hours(self, zp: str, part: str, start: date, end: date) -> list:
         """Viertelstunden für einen Zeitraum; fällt auf Einzeltage zurück, falls das

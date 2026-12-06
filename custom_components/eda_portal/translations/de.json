@@ -137,6 +137,63 @@
       },
       "generation_quote_month": {
         "name": "Gemeinschaftsanteil Monat"
+      },
+      "community_own_consumption_rate_prev_month": {
+        "name": "Eigenverbrauchsquote Vormonat"
+      },
+      "community_own_consumption_rate_year": {
+        "name": "Eigenverbrauchsquote laufendes Jahr"
+      },
+      "community_own_consumption_rate_prev_year": {
+        "name": "Eigenverbrauchsquote Vorjahr"
+      },
+      "community_own_consumption_rate_last_12": {
+        "name": "Eigenverbrauchsquote letzte 12 Monate"
+      },
+      "community_autarky_prev_month": {
+        "name": "Deckungsgrad Vormonat"
+      },
+      "community_autarky_year": {
+        "name": "Deckungsgrad laufendes Jahr"
+      },
+      "community_autarky_prev_year": {
+        "name": "Deckungsgrad Vorjahr"
+      },
+      "community_autarky_last_12": {
+        "name": "Deckungsgrad letzte 12 Monate"
+      },
+      "community_shared_year": {
+        "name": "Geteilt laufendes Jahr"
+      },
+      "community_shared_prev_year": {
+        "name": "Geteilt Vorjahr"
+      },
+      "community_shared_last_12": {
+        "name": "Geteilt letzte 12 Monate"
+      },
+      "consumption_quote_prev_month": {
+        "name": "Gemeinschaftsanteil Vormonat"
+      },
+      "consumption_quote_year": {
+        "name": "Gemeinschaftsanteil laufendes Jahr"
+      },
+      "consumption_quote_prev_year": {
+        "name": "Gemeinschaftsanteil Vorjahr"
+      },
+      "consumption_quote_last_12": {
+        "name": "Gemeinschaftsanteil letzte 12 Monate"
+      },
+      "generation_quote_prev_month": {
+        "name": "Gemeinschaftsanteil Vormonat"
+      },
+      "generation_quote_year": {
+        "name": "Gemeinschaftsanteil laufendes Jahr"
+      },
+      "generation_quote_prev_year": {
+        "name": "Gemeinschaftsanteil Vorjahr"
+      },
+      "generation_quote_last_12": {
+        "name": "Gemeinschaftsanteil letzte 12 Monate"
       }
     }
   }

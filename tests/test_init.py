@@ -67,8 +67,8 @@ async def test_setup_sensors_and_statistics(
     assert entry.state is ConfigEntryState.LOADED
 
     states = {s.entity_id: s for s in hass.states.async_all("sensor")}
-    # 15 Gemeinschaft + 4 Verbraucher x 8 + 2 Einspeiser x 8
-    assert len(states) == 15 + 6 * 8, sorted(states)
+    # 26 Gemeinschaft (15 + 11 Langzeit) + 6 Zählpunkte x 12 (8 + 4 Quoten)
+    assert len(states) == 26 + 6 * 12, sorted(states)
 
     def find(fragment: str):
         hits = [s for eid, s in states.items() if fragment in eid]

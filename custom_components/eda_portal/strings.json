@@ -137,6 +137,63 @@
       },
       "generation_quote_month": {
         "name": "Community share this month"
+      },
+      "community_own_consumption_rate_prev_month": {
+        "name": "Self-consumption rate last month"
+      },
+      "community_own_consumption_rate_year": {
+        "name": "Self-consumption rate this year"
+      },
+      "community_own_consumption_rate_prev_year": {
+        "name": "Self-consumption rate last year"
+      },
+      "community_own_consumption_rate_last_12": {
+        "name": "Self-consumption rate last 12 months"
+      },
+      "community_autarky_prev_month": {
+        "name": "Coverage last month"
+      },
+      "community_autarky_year": {
+        "name": "Coverage this year"
+      },
+      "community_autarky_prev_year": {
+        "name": "Coverage last year"
+      },
+      "community_autarky_last_12": {
+        "name": "Coverage last 12 months"
+      },
+      "community_shared_year": {
+        "name": "Shared this year"
+      },
+      "community_shared_prev_year": {
+        "name": "Shared last year"
+      },
+      "community_shared_last_12": {
+        "name": "Shared last 12 months"
+      },
+      "consumption_quote_prev_month": {
+        "name": "Community share last month"
+      },
+      "consumption_quote_year": {
+        "name": "Community share this year"
+      },
+      "consumption_quote_prev_year": {
+        "name": "Community share last year"
+      },
+      "consumption_quote_last_12": {
+        "name": "Community share last 12 months"
+      },
+      "generation_quote_prev_month": {
+        "name": "Community share last month"
+      },
+      "generation_quote_year": {
+        "name": "Community share this year"
+      },
+      "generation_quote_prev_year": {
+        "name": "Community share last year"
+      },
+      "generation_quote_last_12": {
+        "name": "Community share last 12 months"
       }
     }
   }

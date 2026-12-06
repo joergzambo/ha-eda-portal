@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
-from typing import Any, Iterable
+from typing import Any
 
 from .const import DIRECTION_CONSUMPTION, DIRECTION_GENERATION
 
@@ -177,9 +178,7 @@ def summarize(
     today: date,
 ) -> dict[str, Any]:
     """Kennzahlen für Sensoren berechnen."""
-    month_start = today.replace(day=1)
-    prev_month_end = month_start - timedelta(days=1)
-    prev_month_start = prev_month_end.replace(day=1)
+    periods = period_ranges(today)
 
     mp_out: dict[str, Any] = {}
     common_days: set[date] | None = None
@@ -190,22 +189,15 @@ def summarize(
         valid = {x for x in d.valid_days() if x < today}
         common_days = valid if common_days is None else common_days & valid
         last = max(valid) if valid else None
-        month = d.sums(month_start, today - timedelta(days=1))
-        prev = d.sums(prev_month_start, prev_month_end)
         mp_out[mp.zp] = {
             "last_day": last,
             "day": _triple(d.values(last)) if last else None,
-            "month": _triple(month),
-            "prev_month": _triple(prev),
+            **{name: _triple(d.sums(start, end)) for name, (start, end) in periods.items()},
         }
 
     last_common = max(common_days) if common_days else None
     community = {"last_day": last_common}
-    for key, (start, end) in {
-        "day": (last_common, last_common),
-        "month": (month_start, today - timedelta(days=1)),
-        "prev_month": (prev_month_start, prev_month_end),
-    }.items():
+    for key, (start, end) in {"day": (last_common, last_common), **periods}.items():
         if start is None:
             community[key] = None
             continue
@@ -234,6 +226,25 @@ def summarize(
             "autarky": round(shared_cons / cons * 100, 1) if cons else None,
         }
     return {"community": community, "meterpoints": mp_out}
+
+
+def period_ranges(today: date) -> dict[str, tuple[date, date]]:
+    """Auswertungszeiträume (jeweils bis einschließlich gestern, da heute noch keine Daten da sind)."""
+    yesterday = today - timedelta(days=1)
+    month_start = today.replace(day=1)
+    prev_month_end = month_start - timedelta(days=1)
+    return {
+        "month": (month_start, yesterday),
+        "prev_month": (prev_month_end.replace(day=1), prev_month_end),
+        "year": (today.replace(month=1, day=1), yesterday),
+        "prev_year": (date(today.year - 1, 1, 1), date(today.year - 1, 12, 31)),
+        "last_12": (today - timedelta(days=365), yesterday),
+    }
+
+
+def history_start(today: date) -> date:
+    """Frühester benötigter Tag: Jahresbeginn des Vorjahres (deckt alle Zeiträume ab)."""
+    return date(today.year - 1, 1, 1)
 
 
 def _triple(values: tuple[float, float, float]) -> dict[str, float | None]:

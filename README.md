@@ -14,11 +14,12 @@ Die Integration meldet sich mit deinem Portal-Zugang an und liest die Daten der 
 - Geteilte Energie, Erzeugung, Einspeisung und Verbrauch für den letzten vollständigen Tag und den laufenden Monat
 - Eigenverbrauchsquote: welcher Anteil der Erzeugung in der Gemeinschaft bleibt
 - Deckungsgrad: welcher Anteil des Verbrauchs aus der Gemeinschaft kommt
+- Beide Quoten zusätzlich für **Vormonat, laufendes Jahr, Vorjahr und die letzten 12 Monate** (z. B. „Eigenverbrauchsquote Vorjahr“), dazu die geteilte Energie für Jahr, Vorjahr und 12 Monate
 - Letzter vollständiger Datentag
 
 **Ein Gerät pro Zählpunkt**
-- Verbrauchszählpunkte: Bezug gesamt, aus dem Netz und aus der Gemeinschaft, dazu der Gemeinschaftsanteil in %
-- Einspeisezählpunkte: Erzeugung, Einspeisung ins Netz und Abgabe an die Gemeinschaft, dazu der Gemeinschaftsanteil in %
+- Verbrauchszählpunkte: Bezug gesamt, aus dem Netz und aus der Gemeinschaft, dazu der Gemeinschaftsanteil in % (Monat, Vormonat, Jahr, Vorjahr, 12 Monate)
+- Einspeisezählpunkte: Erzeugung, Einspeisung ins Netz und Abgabe an die Gemeinschaft, dazu der Gemeinschaftsanteil in % (gleiche Zeiträume)
 
 **Langzeitstatistiken fürs Energie-Dashboard**
 
