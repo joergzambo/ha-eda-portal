@@ -43,6 +43,7 @@ Die Eigenverbrauchsquote steigt, wenn mehr Verbrauch in die Erzeugungszeiten fä
 - **Monat zum Blättern:** Die Auswahl „Monat“ (z. B. `2026-11`) und die Tasten „Vorheriger Monat“ / „Nächster Monat“ stellen ein, was alle Sensoren „… gewählter Monat“ zeigen. Verfügbar sind alle Monate ab Jänner des Vorjahres.
 - **Dashboard-Daten:** eine Entität `sensor.sonnenfenster_dashboard`, die alle Werte des gewählten Monats als Attribute bündelt
 - **Energiefluss als Bild:** `image.sonnenfenster_sankey`, eine Sankey-Grafik von Erzeugern über Gemeinschaft und Netz zu den Verbrauchern
+- **Jahresübersicht:** `image.sonnenfenster_sankey_year`, derselbe Energiefluss für das laufende Jahr bis gestern
 - **Gesamtfluss mit Netzbezug:** `image.sonnenfenster_sankey_total`, maßstabsgetreu mit Netzbezug und Einspeisung. Sie zeigt, wie klein der Gemeinschaftsanteil im Vergleich zum gesamten Verbrauch ist.
 - Letzter vollständiger Datentag
 
@@ -77,6 +78,7 @@ Das Dashboard zeigt:
 - den **Energiefluss als Sankey-Grafik** und den **Gesamtfluss inklusive Netzbezug**
 - den Anteil je Zählpunkt als Tabelle mit Balken
 - den Vergleich der Zeiträume (laufender Monat, Vormonat, Jahr, Vorjahr, 12 Monate)
+- ganz unten die **Jahresübersicht bis jetzt** als Energiefluss-Grafik für das laufende Jahr
 
 Die Entitäts-IDs `sensor.sonnenfenster_dashboard`, `image.sonnenfenster_sankey`, `select.sonnenfenster_month`, `button.sonnenfenster_previous_month` und `button.sonnenfenster_next_month` sind fest und hängen nicht von der Spracheinstellung ab. Eigene Karten kannst du darauf aufbauen.
 

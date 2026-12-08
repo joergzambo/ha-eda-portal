@@ -266,6 +266,9 @@
       },
       "sankey_total": {
         "name": "Total flow"
+      },
+      "sankey_year": {
+        "name": "Energy flow this year"
       }
     }
   }

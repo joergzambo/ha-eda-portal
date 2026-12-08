@@ -229,3 +229,18 @@ async def test_sankey_total_image(
 
     svg = (await async_get_image(hass, "image.sonnenfenster_sankey_total")).content.decode()
     assert "Netzbezug" in svg and "1.125,8 kWh" in svg and "Ins Netz" in svg
+
+
+@pytest.mark.freeze_time(FROZEN)
+async def test_sankey_year_image(
+    recorder_mock, hass: HomeAssistant, mock_client, entry: MockConfigEntry
+) -> None:
+    from homeassistant.components.image import async_get_image
+
+    await hass.config.async_set_time_zone("Europe/Vienna")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    svg = (await async_get_image(hass, "image.sonnenfenster_sankey_year")).content.decode()
+    assert svg.startswith("<svg") and "kWh" in svg

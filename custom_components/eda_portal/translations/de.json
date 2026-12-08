@@ -266,6 +266,9 @@
       },
       "sankey_total": {
         "name": "Gesamtfluss"
+      },
+      "sankey_year": {
+        "name": "Energiefluss laufendes Jahr"
       }
     }
   }

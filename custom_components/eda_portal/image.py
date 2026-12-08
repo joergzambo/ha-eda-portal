@@ -19,10 +19,11 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: EdaConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
-    for key in ("sankey", "sankey_total"):
+    for key in ("sankey", "sankey_total", "sankey_year"):
         migrate_entity_id(hass, "image", f"{coordinator.data.community_id}_{key}", key)
     async_add_entities([EdaSankeyImage(coordinator, hass, "sankey"),
-                        EdaSankeyImage(coordinator, hass, "sankey_total")])
+                        EdaSankeyImage(coordinator, hass, "sankey_total"),
+                        EdaSankeyImage(coordinator, hass, "sankey_year")])
 
 
 class EdaSankeyImage(CoordinatorEntity[EdaCoordinator], ImageEntity):
@@ -35,6 +36,7 @@ class EdaSankeyImage(CoordinatorEntity[EdaCoordinator], ImageEntity):
         CoordinatorEntity.__init__(self, coordinator)
         ImageEntity.__init__(self, hass)
         self._full = key == "sankey_total"
+        self._period = "year" if key == "sankey_year" else "sel"
         self._attr_translation_key = key
         self._attr_unique_id = f"{coordinator.data.community_id}_{key}"
         self.entity_id = fixed_id("image", key)
@@ -52,7 +54,7 @@ class EdaSankeyImage(CoordinatorEntity[EdaCoordinator], ImageEntity):
         producers, consumers = [], []
         grid_import = 0.0
         for mp in data.meterpoints:
-            block = (summary.get(mp.zp) or {}).get("sel")
+            block = (summary.get(mp.zp) or {}).get(self._period)
             if not block:
                 continue
             if mp.is_generation:
