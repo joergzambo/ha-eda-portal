@@ -23,12 +23,13 @@ views:
               columns: full
           - type: horizontal-stack
             cards:
-              - type: tile
+              - type: button
                 entity: button.sonnenfenster_previous_month
                 name: Zurück
                 icon: mdi:chevron-left
-                vertical: true
-                hide_state: true
+                show_name: true
+                show_icon: true
+                show_state: false
                 tap_action:
                   action: perform-action
                   perform_action: button.press
@@ -39,12 +40,13 @@ views:
                 name: Monat
                 icon: mdi:calendar-month
                 vertical: true
-              - type: tile
+              - type: button
                 entity: button.sonnenfenster_next_month
                 name: Weiter
                 icon: mdi:chevron-right
-                vertical: true
-                hide_state: true
+                show_name: true
+                show_icon: true
+                show_state: false
                 tap_action:
                   action: perform-action
                   perform_action: button.press
