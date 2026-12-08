@@ -3,7 +3,7 @@
 # → ⋮ → Dashboard bearbeiten → ⋮ → Raw-Konfigurationseditor → alles ersetzen → Speichern.
 # Es werden nur Standardkarten verwendet, keine zusätzlichen Karten aus HACS nötig.
 # Alle Werte kommen aus sensor.sonnenfenster_dashboard und den Bildern image.sonnenfenster_sankey
-# und image.sonnenfenster_sankey_total und folgen dem gewählten Monat.
+# und image.sonnenfenster_sankey_total und folgen dem gewählten Zeitraum (Tag, Monat oder Jahr).
 # Die Jahresübersicht ganz unten (image.sonnenfenster_sankey_year) zeigt das laufende Jahr bis gestern.
 title: Sonnenfenster
 views:
@@ -22,10 +22,140 @@ views:
             icon: mdi:solar-power-variant
             grid_options:
               columns: full
+          # Umschalter Tag / Monat / Jahr (die aktive Ansicht wird größer dargestellt)
+          - type: horizontal-stack
+            cards:
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: select.sonnenfenster_view
+                    state: day
+                card:
+                  type: button
+                  entity: select.sonnenfenster_view
+                  name: Tag
+                  icon: mdi:calendar-today
+                  show_name: true
+                  show_icon: true
+                  show_state: false
+                  icon_height: 36px
+                  tap_action:
+                    action: perform-action
+                    perform_action: select.select_option
+                    target:
+                      entity_id: select.sonnenfenster_view
+                    data:
+                      option: day
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: select.sonnenfenster_view
+                    state_not: day
+                card:
+                  type: button
+                  entity: select.sonnenfenster_view
+                  name: Tag
+                  icon: mdi:calendar-today
+                  show_name: true
+                  show_icon: true
+                  show_state: false
+                  icon_height: 28px
+                  tap_action:
+                    action: perform-action
+                    perform_action: select.select_option
+                    target:
+                      entity_id: select.sonnenfenster_view
+                    data:
+                      option: day
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: select.sonnenfenster_view
+                    state: month
+                card:
+                  type: button
+                  entity: select.sonnenfenster_view
+                  name: Monat
+                  icon: mdi:calendar-month
+                  show_name: true
+                  show_icon: true
+                  show_state: false
+                  icon_height: 36px
+                  tap_action:
+                    action: perform-action
+                    perform_action: select.select_option
+                    target:
+                      entity_id: select.sonnenfenster_view
+                    data:
+                      option: month
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: select.sonnenfenster_view
+                    state_not: month
+                card:
+                  type: button
+                  entity: select.sonnenfenster_view
+                  name: Monat
+                  icon: mdi:calendar-month
+                  show_name: true
+                  show_icon: true
+                  show_state: false
+                  icon_height: 28px
+                  tap_action:
+                    action: perform-action
+                    perform_action: select.select_option
+                    target:
+                      entity_id: select.sonnenfenster_view
+                    data:
+                      option: month
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: select.sonnenfenster_view
+                    state: year
+                card:
+                  type: button
+                  entity: select.sonnenfenster_view
+                  name: Jahr
+                  icon: mdi:calendar
+                  show_name: true
+                  show_icon: true
+                  show_state: false
+                  icon_height: 36px
+                  tap_action:
+                    action: perform-action
+                    perform_action: select.select_option
+                    target:
+                      entity_id: select.sonnenfenster_view
+                    data:
+                      option: year
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: select.sonnenfenster_view
+                    state_not: year
+                card:
+                  type: button
+                  entity: select.sonnenfenster_view
+                  name: Jahr
+                  icon: mdi:calendar
+                  show_name: true
+                  show_icon: true
+                  show_state: false
+                  icon_height: 28px
+                  tap_action:
+                    action: perform-action
+                    perform_action: select.select_option
+                    target:
+                      entity_id: select.sonnenfenster_view
+                    data:
+                      option: year
+          # Blättern: je nach Ansicht um einen Tag, Monat oder ein Jahr
           - type: horizontal-stack
             cards:
               - type: button
-                entity: button.sonnenfenster_previous_month
+                entity: button.sonnenfenster_previous
                 name: Zurück
                 icon: mdi:chevron-left
                 show_name: true
@@ -35,14 +165,14 @@ views:
                   action: perform-action
                   perform_action: button.press
                   target:
-                    entity_id: button.sonnenfenster_previous_month
+                    entity_id: button.sonnenfenster_previous
               - type: tile
-                entity: select.sonnenfenster_month
-                name: Monat
-                icon: mdi:calendar-month
+                entity: select.sonnenfenster_period
+                name: Zeitraum
+                icon: mdi:calendar-range
                 vertical: true
               - type: button
-                entity: button.sonnenfenster_next_month
+                entity: button.sonnenfenster_next
                 name: Weiter
                 icon: mdi:chevron-right
                 show_name: true
@@ -52,7 +182,7 @@ views:
                   action: perform-action
                   perform_action: button.press
                   target:
-                    entity_id: button.sonnenfenster_next_month
+                    entity_id: button.sonnenfenster_next
           - type: heading
             heading: Energiefluss
             icon: mdi:transmission-tower
@@ -129,7 +259,7 @@ views:
               · **{{ n(d.grid) }} kWh** aus dem Netz
               {% endif %}
               {% if (d.generation | default(0)) == 0 and (d.consumption | default(0)) == 0 %}
-              Für diesen Monat gibt es keine Daten.
+              Für diesen Zeitraum gibt es keine Daten.
               {% endif %}
       - type: grid
         cards:
@@ -158,7 +288,7 @@ views:
               | {{ x.name }} | {{ bar(x.quote) }} {{ n(x.quote) }} % | {{ n(x.eeg) }} / {{ n(x.gesamt) }} |
               {% endfor %}
               {% else %}
-              Keine Zählpunktdaten für diesen Monat.
+              Keine Zählpunktdaten für diesen Zeitraum.
               {% endif %}
           - type: heading
             heading: Zeiträume im Vergleich

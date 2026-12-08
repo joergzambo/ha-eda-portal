@@ -33,6 +33,13 @@ def _text(x: float, y: float, content: str, anchor: str = "start", weight: int =
             f'font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">{escape(content)}{small}</text>')
 
 
+def _label(label: str | None, width: float, foot: float) -> str:
+    """Gewählten Zeitraum rechts in der Legendenzeile anzeigen."""
+    if not label:
+        return ""
+    return _text(width - 20, foot + 9, f"Zeitraum: {label}", "end", size=11, color=INK_SOFT)
+
+
 def _pct(part: float, whole: float) -> float | None:
     return part / whole * 100 if whole and whole > 0 else None
 
@@ -52,7 +59,8 @@ def _layout(left_labels: list[str], right_labels: list[str]) -> tuple[float, flo
 
 
 def build_sankey_svg(
-    producers: list[dict[str, Any]], consumers: list[dict[str, Any]], grid_import: float = 0.0
+    producers: list[dict[str, Any]], consumers: list[dict[str, Any]], grid_import: float = 0.0,
+    label: str | None = None,
 ) -> str:
     """producers: name, total, eeg, grid. consumers: name, eeg."""
     producers = [p for p in producers if (p.get("total") or 0) > 0]
@@ -61,7 +69,7 @@ def build_sankey_svg(
     width = 760
     if not producers:
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 120" width="100%">'
-                + _text(width / 2, 64, "Für diesen Monat gibt es keine Erzeugungsdaten.", "middle", size=14)
+                + _text(width / 2, 64, "Für diesen Zeitraum gibt es keine Erzeugungsdaten.", "middle", size=14)
                 + "</svg>")
 
     top, gap, row_min, node_w = 14.0, 14.0, 17.0, 12.0
@@ -132,6 +140,7 @@ def build_sankey_svg(
         + _text(36, foot + 9, "bleibt in der Gemeinschaft", size=11)
         + f'<rect x="{lx:.0f}" y="{foot:.1f}" width="10" height="10" rx="2" fill="{GRAY}"/>'
         + _text(lx + 16, foot + 9, "geht ins Netz", size=11)
+        + _label(label, width, foot)
     )
     note = ""
     cons_total = sum(c.get("total") or 0 for c in consumers) + 0.0
@@ -155,7 +164,9 @@ def build_sankey_svg(
     )
 
 
-def build_full_sankey_svg(producers: list[dict[str, Any]], consumers: list[dict[str, Any]]) -> str:
+def build_full_sankey_svg(
+    producers: list[dict[str, Any]], consumers: list[dict[str, Any]], label: str | None = None
+) -> str:
     """Gesamtfluss maßstabsgetreu: Einspeiser + Netzbezug → Gemeinschaft → Verbraucher + Einspeisung.
 
     producers: name, total, eeg, grid. consumers: name, total, eeg, grid.
@@ -166,7 +177,7 @@ def build_full_sankey_svg(producers: list[dict[str, Any]], consumers: list[dict[
     width = 760
     if not consumers and not producers:
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 120" width="100%">'
-                + _text(width / 2, 64, "Für diesen Monat gibt es keine Daten.", "middle", size=14)
+                + _text(width / 2, 64, "Für diesen Zeitraum gibt es keine Daten.", "middle", size=14)
                 + "</svg>")
 
     top, gap, row_min, node_w = 14.0, 12.0, 17.0, 12.0
@@ -263,6 +274,7 @@ def build_full_sankey_svg(producers: list[dict[str, Any]], consumers: list[dict[
         + _text(36, foot + 9, "aus der Gemeinschaft", size=11)
         + f'<rect x="{lx:.0f}" y="{foot:.1f}" width="10" height="10" rx="2" fill="{GRAY}"/>'
         + _text(lx + 16, foot + 9, "aus dem Netz bzw. ins Netz", size=11)
+        + _label(label, width, foot)
     )
     height = foot + 26
     return (

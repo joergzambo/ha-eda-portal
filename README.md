@@ -40,8 +40,8 @@ Die Eigenverbrauchsquote steigt, wenn mehr Verbrauch in die Erzeugungszeiten fä
 
 - Geteilte Energie, Erzeugung, Einspeisung, Verbrauch und Netzbezug für den **letzten vollständigen Tag** und den **laufenden Monat**
 - **Eigenverbrauchsquote** und **Deckungsgrad** für Tag, Monat, Vormonat, laufendes Jahr, Vorjahr und die letzten 12 Monate
-- **Monat zum Blättern:** Die Auswahl „Monat“ (z. B. `2026-11`) und die Tasten „Vorheriger Monat“ / „Nächster Monat“ stellen ein, was alle Sensoren „… gewählter Monat“ zeigen. Verfügbar sind alle Monate ab Jänner des Vorjahres.
-- **Dashboard-Daten:** eine Entität `sensor.sonnenfenster_dashboard`, die alle Werte des gewählten Monats als Attribute bündelt
+- **Tag, Monat oder Jahr zum Blättern:** Die Auswahl „Ansicht“ (`day`, `month`, `year`), die Auswahl „Zeitraum“ (z. B. `2026-12-07`, `2026-11` oder `2026`) und die Tasten „Zurück“ / „Weiter“ stellen ein, was alle Sensoren „… gewählter Zeitraum“ und die Grafiken zeigen. Verfügbar ist alles ab Jänner des Vorjahres bis gestern.
+- **Dashboard-Daten:** eine Entität `sensor.sonnenfenster_dashboard`, die alle Werte des gewählten Zeitraums als Attribute bündelt
 - **Energiefluss als Bild:** `image.sonnenfenster_sankey`, eine Sankey-Grafik von Erzeugern über Gemeinschaft und Netz zu den Verbrauchern
 - **Jahresübersicht:** `image.sonnenfenster_sankey_year`, derselbe Energiefluss für das laufende Jahr bis gestern
 - **Gesamtfluss mit Netzbezug:** `image.sonnenfenster_sankey_total`, maßstabsgetreu mit Netzbezug und Einspeisung. Sie zeigt, wie klein der Gemeinschaftsanteil im Vergleich zum gesamten Verbrauch ist.
@@ -51,7 +51,7 @@ Die Eigenverbrauchsquote steigt, wenn mehr Verbrauch in die Erzeugungszeiten fä
 
 - **Verbrauchszählpunkte:** Bezug gesamt, aus dem Netz und aus der Gemeinschaft, dazu der Gemeinschaftsanteil in %
 - **Einspeisezählpunkte:** Erzeugung, Einspeisung ins Netz und Abgabe an die Gemeinschaft, dazu der Gemeinschaftsanteil in %
-- Die Anteile gibt es für Monat, Vormonat, Jahr, Vorjahr, 12 Monate und den gewählten Monat
+- Die Anteile gibt es für Monat, Vormonat, Jahr, Vorjahr, 12 Monate und den gewählten Zeitraum
 
 ### Langzeitstatistiken fürs Energie-Dashboard
 
@@ -72,9 +72,9 @@ Eine fertige Vorlage liegt in [`dashboards/sonnenfenster.yaml`](dashboards/sonne
 
 Das Dashboard zeigt:
 
-- oben „Zurück“, Monatsauswahl und „Weiter“ zum Blättern durch die Monate
+- oben die Umschalter „Tag“ / „Monat“ / „Jahr“ sowie „Zurück“, Zeitraumauswahl und „Weiter“ zum Blättern
 - Eigenverbrauch und Deckungsgrad als Anzeigen (grün, gelb, rot)
-- die Energiebilanz des Monats
+- die Energiebilanz des gewählten Zeitraums
 - den **Energiefluss als Sankey-Grafik** und den **Gesamtfluss inklusive Netzbezug**
 - den Anteil je Zählpunkt als Tabelle mit Balken
 - den Vergleich der Zeiträume (laufender Monat, Vormonat, Jahr, Vorjahr, 12 Monate)

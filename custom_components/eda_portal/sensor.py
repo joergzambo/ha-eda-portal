@@ -166,9 +166,9 @@ class _Base(CoordinatorEntity[EdaCoordinator], SensorEntity):
         block = self._block()
         if block and self.entity_description.period == "day" and block.get("last_day"):
             return {"datum": block["last_day"].isoformat()}
-        month = self.coordinator.data.selected_month
-        if self.entity_description.period == "sel" and month:
-            return {"monat": f"{month.year}-{month.month:02d}"}
+        data = self.coordinator.data
+        if self.entity_description.period == "sel" and data.label:
+            return {"zeitraum": data.label, "ansicht": data.view}
         return None
 
 
@@ -225,7 +225,7 @@ class DashboardSensor(_Base):
 
     _attr_translation_key = "dashboard"
     _unrecorded_attributes = frozenset(
-        {"monat", "letzter_tag", "teilnehmer", "zeitraeume", "own_consumption_rate", "autarky",
+        {"zeitraum", "ansicht", "letzter_tag", "teilnehmer", "zeitraeume", "own_consumption_rate", "autarky",
          "shared", "generation", "feed", "consumption", "grid", "received"}
     )
 
@@ -243,8 +243,7 @@ class DashboardSensor(_Base):
 
     @property
     def native_value(self) -> str | None:
-        month = self.coordinator.data.selected_month
-        return f"{month.year}-{month.month:02d}" if month else None
+        return self.coordinator.data.label
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -267,9 +266,9 @@ class DashboardSensor(_Base):
                 for k in ("own_consumption_rate", "autarky", "shared")}
             for p in DASHBOARD_PERIODS
         }
-        month = data.selected_month
         return {
-            "monat": f"{month.year}-{month.month:02d}" if month else None,
+            "zeitraum": data.label,
+            "ansicht": data.view,
             "letzter_tag": (community.get("last_day").isoformat()
                             if community.get("last_day") else None),
             **sel,

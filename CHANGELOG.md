@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.6.0 – 8. Dezember 2026
+
+Umschalter für Tag, Monat und Jahr.
+
+- Neue Auswahl `select.sonnenfenster_view` (Tag / Monat / Jahr), dazu blättert man jetzt auch tageweise und jahresweise
+- Die Monatsauswahl heißt jetzt **Zeitraum** (`select.sonnenfenster_period`), die Tasten „Zurück“ / „Weiter“ (`button.sonnenfenster_previous` / `_next`) blättern je nach Ansicht um einen Tag, Monat oder ein Jahr. Bestehende Entitäten werden automatisch umbenannt.
+- Sensoren „… gewählter Monat“ heißen „… gewählter Zeitraum“, Attribute `zeitraum` und `ansicht` statt `monat`
+- Sankey-Grafiken zeigen den gewählten Zeitraum in der Legende
+- Dashboard-Vorlage mit Umschalter oben: bitte neu einfügen
+
 ## 0.5.0 – 8. Dezember 2026
 
 Erste Version mit Dashboard.

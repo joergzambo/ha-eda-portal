@@ -196,68 +196,76 @@
         "name": "Gemeinschaftsanteil letzte 12 Monate"
       },
       "community_shared_sel": {
-        "name": "Geteilt gewählter Monat"
+        "name": "Geteilt gewählter Zeitraum"
       },
       "community_generation_sel": {
-        "name": "Erzeugung gewählter Monat"
+        "name": "Erzeugung gewählter Zeitraum"
       },
       "community_feed_sel": {
-        "name": "Einspeisung ins Netz gewählter Monat"
+        "name": "Einspeisung ins Netz gewählter Zeitraum"
       },
       "community_consumption_sel": {
-        "name": "Verbrauch gewählter Monat"
+        "name": "Verbrauch gewählter Zeitraum"
       },
       "community_grid_sel": {
-        "name": "Netzbezug gewählter Monat"
+        "name": "Netzbezug gewählter Zeitraum"
       },
       "community_received_sel": {
-        "name": "Bezug aus der EEG gewählter Monat"
+        "name": "Bezug aus der EEG gewählter Zeitraum"
       },
       "community_own_consumption_rate_sel": {
-        "name": "Eigenverbrauchsquote gewählter Monat"
+        "name": "Eigenverbrauchsquote gewählter Zeitraum"
       },
       "community_autarky_sel": {
-        "name": "Deckungsgrad gewählter Monat"
+        "name": "Deckungsgrad gewählter Zeitraum"
       },
       "consumption_total_sel": {
-        "name": "Bezug gesamt gewählter Monat"
+        "name": "Bezug gesamt gewählter Zeitraum"
       },
       "consumption_grid_sel": {
-        "name": "Bezug aus dem Netz gewählter Monat"
+        "name": "Bezug aus dem Netz gewählter Zeitraum"
       },
       "consumption_eeg_sel": {
-        "name": "Bezug aus der Gemeinschaft gewählter Monat"
+        "name": "Bezug aus der Gemeinschaft gewählter Zeitraum"
       },
       "consumption_quote_sel": {
-        "name": "Gemeinschaftsanteil gewählter Monat"
+        "name": "Gemeinschaftsanteil gewählter Zeitraum"
       },
       "generation_total_sel": {
-        "name": "Erzeugung gesamt gewählter Monat"
+        "name": "Erzeugung gesamt gewählter Zeitraum"
       },
       "generation_grid_sel": {
-        "name": "Einspeisung ins Netz gewählter Monat"
+        "name": "Einspeisung ins Netz gewählter Zeitraum"
       },
       "generation_eeg_sel": {
-        "name": "Abgabe an die Gemeinschaft gewählter Monat"
+        "name": "Abgabe an die Gemeinschaft gewählter Zeitraum"
       },
       "generation_quote_sel": {
-        "name": "Gemeinschaftsanteil gewählter Monat"
+        "name": "Gemeinschaftsanteil gewählter Zeitraum"
       },
       "dashboard": {
         "name": "Dashboard-Daten"
       }
     },
     "select": {
-      "month": {
-        "name": "Monat"
+      "view": {
+        "name": "Ansicht",
+        "state": {
+          "day": "Tag",
+          "month": "Monat",
+          "year": "Jahr"
+        }
+      },
+      "period": {
+        "name": "Zeitraum"
       }
     },
     "button": {
       "previous_month": {
-        "name": "Vorheriger Monat"
+        "name": "Zurück"
       },
       "next_month": {
-        "name": "Nächster Monat"
+        "name": "Weiter"
       }
     },
     "image": {

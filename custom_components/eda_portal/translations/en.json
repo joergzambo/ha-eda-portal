@@ -196,68 +196,76 @@
         "name": "Community share last 12 months"
       },
       "community_shared_sel": {
-        "name": "Shared selected month"
+        "name": "Shared selected period"
       },
       "community_generation_sel": {
-        "name": "Generation selected month"
+        "name": "Generation selected period"
       },
       "community_feed_sel": {
-        "name": "Grid feed-in selected month"
+        "name": "Grid feed-in selected period"
       },
       "community_consumption_sel": {
-        "name": "Consumption selected month"
+        "name": "Consumption selected period"
       },
       "community_grid_sel": {
-        "name": "Grid import selected month"
+        "name": "Grid import selected period"
       },
       "community_received_sel": {
-        "name": "Received from community selected month"
+        "name": "Received from community selected period"
       },
       "community_own_consumption_rate_sel": {
-        "name": "Self-consumption rate selected month"
+        "name": "Self-consumption rate selected period"
       },
       "community_autarky_sel": {
-        "name": "Coverage selected month"
+        "name": "Coverage selected period"
       },
       "consumption_total_sel": {
-        "name": "Total import selected month"
+        "name": "Total import selected period"
       },
       "consumption_grid_sel": {
-        "name": "Grid import selected month"
+        "name": "Grid import selected period"
       },
       "consumption_eeg_sel": {
-        "name": "Community import selected month"
+        "name": "Community import selected period"
       },
       "consumption_quote_sel": {
-        "name": "Community share selected month"
+        "name": "Community share selected period"
       },
       "generation_total_sel": {
-        "name": "Total generation selected month"
+        "name": "Total generation selected period"
       },
       "generation_grid_sel": {
-        "name": "Grid feed-in selected month"
+        "name": "Grid feed-in selected period"
       },
       "generation_eeg_sel": {
-        "name": "Community delivery selected month"
+        "name": "Community delivery selected period"
       },
       "generation_quote_sel": {
-        "name": "Community share selected month"
+        "name": "Community share selected period"
       },
       "dashboard": {
         "name": "Dashboard data"
       }
     },
     "select": {
-      "month": {
-        "name": "Month"
+      "view": {
+        "name": "View",
+        "state": {
+          "day": "Day",
+          "month": "Month",
+          "year": "Year"
+        }
+      },
+      "period": {
+        "name": "Period"
       }
     },
     "button": {
       "previous_month": {
-        "name": "Previous month"
+        "name": "Previous"
       },
       "next_month": {
-        "name": "Next month"
+        "name": "Next"
       }
     },
     "image": {

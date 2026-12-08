@@ -51,6 +51,7 @@ class EdaSankeyImage(CoordinatorEntity[EdaCoordinator], ImageEntity):
     async def async_image(self) -> bytes | None:
         data = self.coordinator.data
         summary = data.summary.get("meterpoints", {})
+        label = data.label if self._period == "sel" else None
         producers, consumers = [], []
         grid_import = 0.0
         for mp in data.meterpoints:
@@ -65,5 +66,5 @@ class EdaSankeyImage(CoordinatorEntity[EdaCoordinator], ImageEntity):
                                   "total": block["total"], "grid": block["grid"]})
                 grid_import += block["grid"]
         if self._full:
-            return build_full_sankey_svg(producers, consumers).encode("utf-8")
-        return build_sankey_svg(producers, consumers, grid_import).encode("utf-8")
+            return build_full_sankey_svg(producers, consumers, label).encode("utf-8")
+        return build_sankey_svg(producers, consumers, grid_import, label).encode("utf-8")

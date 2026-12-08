@@ -140,24 +140,45 @@ async def test_month_select_and_buttons(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done(wait_background_tasks=True)
 
-    select = hass.states.get("select.sonnenfenster_month")
+    select = hass.states.get("select.sonnenfenster_period")
     assert select is not None and select.state == "2026-11"
     assert select.attributes["options"][0] == "2026-12"
-    shared_sel = "sensor.eeg_rc999999_shared_selected_month"
+    assert hass.states.get("select.sonnenfenster_view").state == "month"
+    shared_sel = "sensor.eeg_rc999999_shared_selected_period"
     assert round(float(hass.states.get(shared_sel).state), 1) == 77.4
-    assert hass.states.get(shared_sel).attributes["monat"] == "2026-11"
+    assert hass.states.get(shared_sel).attributes["zeitraum"] == "2026-11"
 
     # Anderen Monat wählen: Quote leer (keine Daten), Auswahl folgt
     await hass.services.async_call(
         "select", "select_option",
-        {"entity_id": "select.sonnenfenster_month", "option": "2025-03"}, blocking=True)
-    assert hass.states.get("select.sonnenfenster_month").state == "2025-03"
+        {"entity_id": "select.sonnenfenster_period", "option": "2025-03"}, blocking=True)
+    assert hass.states.get("select.sonnenfenster_period").state == "2025-03"
     assert float(hass.states.get(shared_sel).state) == 0
 
-    # Taste „Nächster Monat“ springt einen Monat weiter
+    # Taste „Weiter“ springt einen Monat weiter
     await hass.services.async_call(
-        "button", "press", {"entity_id": "button.sonnenfenster_next_month"}, blocking=True)
-    assert hass.states.get("select.sonnenfenster_month").state == "2025-04"
+        "button", "press", {"entity_id": "button.sonnenfenster_next"}, blocking=True)
+    assert hass.states.get("select.sonnenfenster_period").state == "2025-04"
+
+    # Jahr: Ansicht wechseln nimmt das Jahr mit, Zurück geht ein Jahr zurück
+    await hass.services.async_call(
+        "select", "select_option",
+        {"entity_id": "select.sonnenfenster_view", "option": "year"}, blocking=True)
+    assert hass.states.get("select.sonnenfenster_period").state == "2025"
+    await hass.services.async_call(
+        "button", "press", {"entity_id": "button.sonnenfenster_next"}, blocking=True)
+    assert hass.states.get("select.sonnenfenster_period").state == "2026"
+    assert hass.states.get(shared_sel).attributes["ansicht"] == "year"
+
+    # Tag: vom Jahr 2026 auf gestern, Zurück geht einen Tag zurück
+    await hass.services.async_call(
+        "select", "select_option",
+        {"entity_id": "select.sonnenfenster_view", "option": "day"}, blocking=True)
+    day = hass.states.get("select.sonnenfenster_period").state
+    assert len(day) == 10
+    await hass.services.async_call(
+        "button", "press", {"entity_id": "button.sonnenfenster_previous"}, blocking=True)
+    assert hass.states.get("select.sonnenfenster_period").state < day
 
 
 @pytest.mark.freeze_time(FROZEN)
@@ -177,8 +198,9 @@ async def test_dashboard_templates(
     state = hass.states.get("sensor.sonnenfenster_dashboard")
     assert state is not None and state.state == "2026-11"
     assert round(state.attributes["shared"], 1) == 77.4
-    assert hass.states.get("select.sonnenfenster_month") is not None
-    assert hass.states.get("button.sonnenfenster_next_month") is not None
+    assert hass.states.get("select.sonnenfenster_period") is not None
+    assert hass.states.get("select.sonnenfenster_view") is not None
+    assert hass.states.get("button.sonnenfenster_next") is not None
 
     board = yaml.safe_load((Path(__file__).parents[1] / "dashboards/sonnenfenster.yaml").read_text())
     rendered = []

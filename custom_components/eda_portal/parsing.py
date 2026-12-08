@@ -193,16 +193,96 @@ def default_month(today: date) -> date:
     return (today.replace(day=1) - timedelta(days=1)).replace(day=1)
 
 
+VIEWS = ("day", "month", "year")
+
+
+def selection_range(view: str, anchor: date, today: date) -> tuple[date, date]:
+    """Zeitraum der Auswahl: Tag, Monat (erster des Monats) oder Jahr, höchstens bis gestern."""
+    yesterday = today - timedelta(days=1)
+    if view == "day":
+        return anchor, anchor
+    if view == "year":
+        return date(anchor.year, 1, 1), min(date(anchor.year, 12, 31), yesterday)
+    return month_range(anchor.replace(day=1), today)
+
+
+def normalize_anchor(view: str, anchor: date) -> date:
+    """Ankerdatum passend zur Ansicht: Monatserster bzw. Jahresanfang bzw. der Tag selbst."""
+    if view == "year":
+        return date(anchor.year, 1, 1)
+    if view == "month":
+        return anchor.replace(day=1)
+    return anchor
+
+
+def period_label(view: str, anchor: date) -> str:
+    """Bezeichnung: 2026-12-07, 2026-11 oder 2026."""
+    if view == "day":
+        return anchor.isoformat()
+    if view == "year":
+        return str(anchor.year)
+    return f"{anchor.year}-{anchor.month:02d}"
+
+
+def parse_period_label(label: str) -> tuple[str, date] | None:
+    """Umkehrung von `period_label`; None bei ungültigem Text."""
+    try:
+        if len(label) == 10:
+            return "day", date.fromisoformat(label)
+        if len(label) == 7:
+            return "month", date(int(label[:4]), int(label[5:7]), 1)
+        if len(label) == 4:
+            return "year", date(int(label), 1, 1)
+    except ValueError:
+        return None
+    return None
+
+
+def period_options(view: str, today: date) -> list[date]:
+    """Wählbare Anker (aufsteigend) für eine Ansicht."""
+    if view == "month":
+        return available_months(today)
+    if view == "year":
+        return [date(y, 1, 1) for y in range(history_start(today).year, today.year + 1)]
+    out: list[date] = []
+    cur, last = history_start(today), today - timedelta(days=1)
+    while cur <= last:
+        out.append(cur)
+        cur += timedelta(days=1)
+    return out
+
+
+def convert_anchor(old: str, new: str, anchor: date, today: date) -> date:
+    """Beim Wechsel der Ansicht einen sinnvollen Anker behalten."""
+    yesterday = today - timedelta(days=1)
+    if new == "day":
+        if old == "day":
+            return anchor
+        _, end = selection_range(old, anchor, today)
+        return max(min(end, yesterday), history_start(today))
+    if new == "month":
+        if old == "year":
+            if anchor.year >= today.year:
+                return default_month(today)
+            return date(anchor.year, 12, 1)
+        return anchor.replace(day=1)
+    return date(anchor.year, 1, 1)
+
+
 def summarize(
     meterpoints: list[MeterPoint],
     days: dict[str, MeterPointDays],
     today: date,
     selected: date | None = None,
+    sel_range: tuple[date, date] | None = None,
 ) -> dict[str, Any]:
-    """Kennzahlen für Sensoren berechnen. `selected` ist der Monatserste des gewählten Monats."""
+    """Kennzahlen für Sensoren berechnen.
+
+    Die Auswahl ("sel") ist `sel_range` oder, wenn nicht angegeben, der Monat `selected`.
+    """
     periods = {
         **period_ranges(today),
-        "sel": month_range(selected or default_month(today), today),
+        "sel": sel_range or month_range(selected or default_month(today), today),
     }
 
     mp_out: dict[str, Any] = {}

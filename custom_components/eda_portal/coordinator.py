@@ -39,11 +39,15 @@ from .parsing import (
     complete_hours,
     daily,
     extract_meterpoints,
-    available_months,
+    convert_anchor,
     default_month,
     history_start,
     hourly,
+    normalize_anchor,
     parse_points,
+    period_label,
+    period_options,
+    selection_range,
     summarize,
 )
 
@@ -86,8 +90,15 @@ class EdaData:
     meterpoints: list[MeterPoint]
     summary: dict[str, Any]
     updated: datetime
-    selected_month: date | None = None
-    months: list[date] = field(default_factory=list)
+    view: str = "month"
+    selected: date | None = None
+    options: list[date] = field(default_factory=list)
+    label: str | None = None
+
+    @property
+    def selected_month(self) -> date | None:
+        """Nur sinnvoll in der Monatsansicht (Kompatibilität)."""
+        return self.selected if self.view == "month" else None
 
 
 def slug(text: str) -> str:
@@ -114,7 +125,8 @@ class EdaCoordinator(DataUpdateCoordinator[EdaData]):
         self._backfill_days = entry.options.get(CONF_BACKFILL_DAYS, DEFAULT_BACKFILL_DAYS)
         self._portal_tz = dt_util.get_time_zone(PORTAL_TIMEZONE)
         self._stats_task: asyncio.Task | None = None
-        self.selected_month: date | None = None
+        self.view: str = "month"
+        self.selected: date | None = None
         self._days: dict[str, MeterPointDays] = {}
         self._meterpoints: list[MeterPoint] = []
         # "range": mehrtägige Viertelstunden-Abfragen funktionieren, "day": nur tageweise
@@ -136,9 +148,9 @@ class EdaCoordinator(DataUpdateCoordinator[EdaData]):
                 days[mp.zp] = MeterPointDays(daily(parse_points(total)), daily(parse_points(grid)))
             self._days = days
             self._meterpoints = meterpoints
-            if self.selected_month is None:
-                self.selected_month = default_month(today)
-            summary = summarize(meterpoints, days, today, self.selected_month)
+            if self.selected is None:
+                self.selected = default_month(today)
+            summary = self._summary(today)
         except EdaAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except EdaError as err:
@@ -151,8 +163,10 @@ class EdaCoordinator(DataUpdateCoordinator[EdaData]):
             meterpoints=meterpoints,
             summary=summary,
             updated=dt_util.utcnow(),
-            selected_month=self.selected_month,
-            months=available_months(today),
+            view=self.view,
+            selected=self.selected,
+            options=period_options(self.view, today),
+            label=period_label(self.view, self.selected),
         )
 
         # Statistik läuft im Hintergrund, damit der erste Start nicht blockiert
@@ -162,26 +176,55 @@ class EdaCoordinator(DataUpdateCoordinator[EdaData]):
             )
         return data
 
-    @callback
-    def async_set_month(self, month: date) -> None:
-        """Gewählten Monat ändern und Kennzahlen neu rechnen (ohne neue Abfrage)."""
-        if self.data is None or month not in self.data.months:
-            return
-        today = dt_util.now(self._portal_tz).date()
-        self.selected_month = month
-        summary = summarize(self._meterpoints, self._days, today, month)
-        self.async_set_updated_data(replace(self.data, summary=summary, selected_month=month))
+    def _today(self) -> date:
+        return dt_util.now(self._portal_tz).date()
+
+    def _summary(self, today: date) -> dict[str, Any]:
+        rng = selection_range(self.view, self.selected, today)
+        return summarize(self._meterpoints, self._days, today, sel_range=rng)
 
     @callback
-    def async_shift_month(self, step: int) -> None:
-        """Einen Monat vor oder zurück, an den Rändern stehen bleiben."""
-        if self.data is None or self.selected_month is None:
+    def _recompute(self) -> None:
+        today = self._today()
+        self.async_set_updated_data(replace(
+            self.data,
+            summary=self._summary(today),
+            view=self.view,
+            selected=self.selected,
+            options=period_options(self.view, today),
+            label=period_label(self.view, self.selected),
+        ))
+
+    @callback
+    def async_set_selection(self, view: str, anchor: date) -> None:
+        """Ansicht und Zeitraum setzen und neu rechnen (ohne neue Abfrage)."""
+        if self.data is None:
             return
-        months = self.data.months
-        if self.selected_month in months:
-            idx = months.index(self.selected_month) + step
-            if 0 <= idx < len(months):
-                self.async_set_month(months[idx])
+        anchor = normalize_anchor(view, anchor)
+        if anchor not in period_options(view, self._today()):
+            return
+        self.view, self.selected = view, anchor
+        self._recompute()
+
+    @callback
+    def async_set_view(self, view: str) -> None:
+        """Ansicht (Tag/Monat/Jahr) wechseln und den Zeitraum sinnvoll mitnehmen."""
+        if self.data is None or self.selected is None or view == self.view:
+            return
+        today = self._today()
+        anchor = convert_anchor(self.view, view, self.selected, today)
+        self.async_set_selection(view, anchor)
+
+    @callback
+    def async_shift(self, step: int) -> None:
+        """Einen Tag, Monat oder ein Jahr vor oder zurück, an den Rändern stehen bleiben."""
+        if self.data is None or self.selected is None:
+            return
+        options = self.data.options
+        if self.selected in options:
+            idx = options.index(self.selected) + step
+            if 0 <= idx < len(options):
+                self.async_set_selection(self.view, options[idx])
 
     async def _safe_import(self, data: EdaData) -> None:
         try:

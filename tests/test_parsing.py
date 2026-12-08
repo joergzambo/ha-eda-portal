@@ -115,3 +115,24 @@ def test_selected_month():
     # Monat ohne Daten: Quote leer statt Fehler
     old = summarize(mps, _days(), today, date(2025, 3, 1))["community"]
     assert old["sel"]["own_consumption_rate"] is None
+
+
+def test_views_and_conversion():
+    from custom_components.eda_portal.parsing import (
+        convert_anchor, parse_period_label, period_label, period_options, selection_range)
+
+    today = date(2026, 12, 8)
+    assert selection_range("day", date(2026, 12, 3), today) == (date(2026, 12, 3), date(2026, 12, 3))
+    assert selection_range("month", date(2026, 12, 1), today) == (date(2026, 12, 1), date(2026, 12, 7))
+    assert selection_range("year", date(2026, 1, 1), today) == (date(2026, 1, 1), date(2026, 12, 7))
+    assert selection_range("year", date(2025, 1, 1), today) == (date(2025, 1, 1), date(2025, 12, 31))
+    for view, anchor in (("day", date(2026, 3, 4)), ("month", date(2026, 3, 1)), ("year", date(2025, 1, 1))):
+        assert parse_period_label(period_label(view, anchor)) == (view, anchor)
+    assert parse_period_label("quatsch") is None
+    assert period_options("year", today) == [date(2025, 1, 1), date(2026, 1, 1)]
+    assert period_options("day", today)[-1] == date(2026, 12, 7)
+    assert convert_anchor("month", "year", date(2025, 4, 1), today) == date(2025, 1, 1)
+    assert convert_anchor("year", "month", date(2025, 1, 1), today) == date(2025, 12, 1)
+    assert convert_anchor("year", "month", date(2026, 1, 1), today) == date(2026, 11, 1)
+    assert convert_anchor("month", "day", date(2026, 11, 1), today) == date(2026, 11, 30)
+    assert convert_anchor("month", "day", date(2026, 12, 1), today) == date(2026, 12, 7)
