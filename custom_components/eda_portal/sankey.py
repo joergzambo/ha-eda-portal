@@ -25,10 +25,20 @@ def _ribbon(x1: float, a1: float, b1: float, x2: float, a2: float, b2: float, co
 
 
 def _text(x: float, y: float, content: str, anchor: str = "start", weight: int = 400, size: int = 12,
-          color: str = INK) -> str:
+          color: str = INK, extra: str = "") -> str:
+    extra = extra.strip().replace("  ", "\u00a0\u00a0")
+    small = (f'<tspan dx="8" font-size="{size - 1}" fill="{INK_SOFT}">{escape(extra)}</tspan>' if extra else "")
     return (f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" font-size="{size}" '
             f'font-weight="{weight}" fill="{color}" '
-            f'font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">{escape(content)}</text>')
+            f'font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">{escape(content)}{small}</text>')
+
+
+def _pct(part: float, whole: float) -> float | None:
+    return part / whole * 100 if whole and whole > 0 else None
+
+
+def _pct_text(value: float | None) -> str:
+    return f"{de(value)} %" if value is not None else ""
 
 
 def _layout(left_labels: list[str], right_labels: list[str]) -> tuple[float, float, float, int]:
@@ -57,7 +67,7 @@ def build_sankey_svg(
     top, gap, row_min, node_w = 14.0, 14.0, 17.0, 12.0
     lx, mx, rx, width = _layout(
         [p["name"] for p in producers] + ["Einspeisung"],
-        [f"{c['name']}  {de(c['eeg'])} kWh" for c in consumers])
+        [f"{c['name']}  {de(c['eeg'])} kWh  ·  100,0 %" for c in consumers])
     eeg_total = sum(p["eeg"] for p in producers)
     grid_total = sum(p["grid"] for p in producers)
     total = eeg_total + grid_total
@@ -109,7 +119,9 @@ def build_sankey_svg(
         h = max(seg, 3.0)
         parts.append(_ribbon(mx + node_w, src, src + seg, rx, cur, cur + seg, TEAL, 0.45))
         nodes.append(f'<rect x="{rx}" y="{cur:.1f}" width="{node_w}" height="{h:.1f}" rx="2" fill="{BLUE}"/>')
-        labels.append(_text(rx + 20, cur + h / 2 + 4, f"{c['name']}  {de(c['eeg'])} kWh"))
+        share = _pct(c["eeg"], c.get("total") or 0)
+        labels.append(_text(rx + 20, cur + h / 2 + 4, f"{c['name']}  {de(c['eeg'])} kWh",
+                            extra=f"  ·  {_pct_text(share)}" if share is not None else ""))
         src += seg
         cur += max(h, row_min) + 6
 
@@ -122,10 +134,20 @@ def build_sankey_svg(
         + _text(lx + 16, foot + 9, "geht ins Netz", size=11)
     )
     note = ""
-    if grid_import > 0:
-        note = _text(width - 20, foot + 9, f"Netzbezug der Verbraucher: {de(grid_import)} kWh (nicht dargestellt)",
-                     "end", size=11, color=INK_SOFT)
-    height = foot + 26
+    cons_total = sum(c.get("total") or 0 for c in consumers) + 0.0
+    cons_eeg = sum(c["eeg"] for c in consumers)
+    if cons_total > 0 and grid_import > 0:
+        note = (
+            _text(20, foot + 30,
+                  f"Verbrauch gesamt {de(cons_total)} kWh: {_pct_text(_pct(cons_eeg, cons_total))} aus der "
+                  f"Gemeinschaft, {_pct_text(_pct(grid_import, cons_total))} aus dem Netz", size=11, color=INK)
+            + _text(20, foot + 46,
+                    f"Netzbezug {de(grid_import)} kWh nicht dargestellt. "
+                    "Prozent bei den Verbrauchern: Anteil aus der Gemeinschaft.", size=11, color=INK_SOFT))
+    elif grid_import > 0:
+        note = _text(20, foot + 30, f"Netzbezug der Verbraucher: {de(grid_import)} kWh (nicht dargestellt)",
+                     size=11, color=INK_SOFT)
+    height = foot + 56
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height:.0f}" width="100%" '
         f'role="img" aria-label="Energiefluss der Gemeinschaft">'
@@ -149,8 +171,9 @@ def build_full_sankey_svg(producers: list[dict[str, Any]], consumers: list[dict[
 
     top, gap, row_min, node_w = 14.0, 12.0, 17.0, 12.0
     lx, mx, rx, width = _layout(
-        [f"{p['name']}  {de(p['total'])} kWh" for p in producers] + ["Netzbezug"],
-        [f"{c['name']}  {de(c['total'])} kWh" for c in consumers] + ["Ins Netz  1.000,0 kWh"])
+        [f"{p['name']}  {de(p['total'])} kWh" for p in producers] + ["1.000.000,0 kWh  ·  100,0 % des Verbrauchs"],
+        [f"{c['name']}  {de(c['total'])} kWh  ·  100,0 % Gemeinschaft  ·  100,0 % Netz" for c in consumers]
+        + ["Ins Netz  1.000,0 kWh"])
     eeg_total = sum(p["eeg"] for p in producers)
     feed_total = sum(p["grid"] for p in producers)
     import_total = sum(c["grid"] for c in consumers)
@@ -200,13 +223,18 @@ def build_full_sankey_svg(producers: list[dict[str, Any]], consumers: list[dict[
     if import_total > 0:
         nodes.append(f'<rect x="{lx}" y="{import_top:.1f}" width="{node_w}" height="{import_h:.1f}" rx="2" fill="{GRAY}"/>')
         labels.append(_text(lx - 8, import_top + import_h / 2 - 1, "Netzbezug", "end", 500))
-        labels.append(_text(lx - 8, import_top + import_h / 2 + 14, f"{de(import_total)} kWh", "end"))
+        cons_all = sum(c["total"] for c in consumers)
+        labels.append(_text(lx - 8, import_top + import_h / 2 + 14, f"{de(import_total)} kWh", "end",
+                            extra=f"  ·  {_pct_text(_pct(import_total, cons_all))} des Verbrauchs"))
 
     # Mitte zeichnen
     if eeg_total > 0:
         nodes.append(f'<rect x="{mx}" y="{mid_top:.1f}" width="{node_w}" height="{mid_h:.1f}" rx="2" fill="{TEAL}"/>')
         labels.append(_text(mx + 20, mid_top + mid_h + 14, "Gemeinschaft", "start", 500))
+        cons_all = sum(c["total"] for c in consumers)
         labels.append(_text(mx + 20, mid_top + mid_h + 28, f"{de(eeg_total)} kWh"))
+        labels.append(_text(mx + 20, mid_top + mid_h + 42, f"{_pct_text(_pct(eeg_total, cons_all))} des Verbrauchs",
+                            size=11, color=INK_SOFT))
 
     # Verbraucher + Bänder
     src_eeg = mid_top
@@ -220,7 +248,10 @@ def build_full_sankey_svg(producers: list[dict[str, Any]], consumers: list[dict[
         src_eeg += he
         src_imp += hg
         nodes.append(f'<rect x="{rx}" y="{y:.1f}" width="{node_w}" height="{h:.1f}" rx="2" fill="{BLUE}"/>')
-        labels.append(_text(rx + 20, y + h / 2 + 4, f"{c['name']}  {de(c['total'])} kWh"))
+        labels.append(_text(
+            rx + 20, y + h / 2 + 4, f"{c['name']}  {de(c['total'])} kWh",
+            extra=f"  ·  {_pct_text(_pct(c['eeg'], c['total']))} Gemeinschaft"
+                  f"  ·  {_pct_text(_pct(c['grid'], c['total']))} Netz"))
     if feed_total > 0:
         nodes.append(f'<rect x="{rx}" y="{feed_top:.1f}" width="{node_w}" height="{feed_h:.1f}" rx="2" fill="{GRAY}"/>')
         labels.append(_text(rx + 20, feed_top + feed_h / 2 + 4, f"Ins Netz  {de(feed_total)} kWh"))
